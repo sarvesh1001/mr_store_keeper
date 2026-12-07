@@ -4,9 +4,14 @@ import { WebAuthProvider } from "../context/WebAuthContext";
 import { PlatformAuthProvider } from "../context/PlatformAuthContext";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://store.mbisontechnologies.com"),
   title: "MR Store Manager — Platform & Factory Inventory",
   description:
     "Permission-based factory store inventory, offline sync, CA MIS, and SaaS platform console",
+  robots: {
+    index: false,
+    follow: false,
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
@@ -17,6 +22,8 @@ export const metadata: Metadata = {
     apple: "/icons/apple-touch-icon.png",
   },
   openGraph: {
+    type: "website",
+    url: "https://store.mbisontechnologies.com",
     title: "MR Store Manager — Platform & Factory Inventory",
     description:
       "Permission-based factory store inventory, offline sync, CA MIS, and SaaS platform console",
@@ -28,6 +35,10 @@ export const metadata: Metadata = {
         alt: "MR Store Manager",
       },
     ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: ["/icons/og-image.png"],
   },
 };
 
