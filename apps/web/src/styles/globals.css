@@ -1,0 +1,28 @@
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --brand-primary: #49B9DF;
+  --brand-primary-dark: #269BC4;
+  --brand-primary-light: #E8F7FC;
+
+  --brand-navy: #10243B;
+
+  --app-background: #F7FAFC;
+  --surface: #FFFFFF;
+  --border: #E2E8F0;
+
+  --text-primary: #172033;
+  --text-secondary: #64748B;
+}
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-grid {
+    display: grid !important;
+  }
+}

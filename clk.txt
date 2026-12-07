@@ -1,0 +1,4691 @@
+Here are all 6 updated TypeScript/React files (your 2 shared workspace package
+files + the 4 Next.js pages).
+
+Monorepo reminder: If your Next.js app imports built dist/ files from
+@mr-store/shared-types and @mr-store/api-client, rebuild those packages after
+saving these changes before running next dev / next build.
+
+1. @mr-store/shared-types (Platform Types file)
+
+import type { PaginatedResponse } from "./api";
+
+export const PLATFORM_PERMS = {
+  COMPANY_VIEW: "platform.company.view",
+  COMPANY_CREATE: "platform.company.create",
+  COMPANY_UPDATE: "platform.company.update",
+  COMPANY_SUSPEND: "platform.company.suspend",
+  COMPANY_ACTIVATE: "platform.company.activate",
+  COMPANY_CLOSE: "platform.company.close",
+  SUBSCRIPTION_VIEW: "platform.subscription.view",
+  SUBSCRIPTION_MANAGE: "platform.subscription.manage",
+  BILLING_VIEW: "platform.billing.view",
+  BILLING_MANAGE: "platform.billing.manage",
+  ADMIN_USER_VIEW: "platform.admin_user.view",
+  ADMIN_USER_MANAGE: "platform.admin_user.manage",
+  DEVICE_REVOKE: "platform.device.revoke",
+  AUDIT_VIEW: "platform.audit.view",
+} as const;
+
+export interface PlatformCompany {
+  id: number;
+  company_uuid: string;
+  name: string;
+  slug: string;
+  gstin?: string;
+  status: "trial" | "active" | "past_due" | "suspended" | "expired" | "closed";
+  plan: "store";
+  purchased_locations?: number;
+  trial_ends_at?: string;
+  contact_name?: string;
+  contact_phone?: string;
+  contact_email?: string;
+  location_count: number;
+  role_count: number;
+  user_count: number;
+  subscription_status?: string;
+  current_period_end?: string;
+  owner_user_reused?: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export type PlatformCompanyListResponse = PaginatedResponse<PlatformCompany>;
+
+export interface PlanFeatures {
+  qr_scan: boolean;
+  leak_report: boolean;
+  reorder_alerts: boolean;
+  whatsapp_share: boolean;
+  multi_godown: boolean;
+  vendor_comparison: boolean;
+  stock_take: boolean;
+}
+
+export interface PlatformCompanyLimits {
+  plan: string;
+  plan_name: string;
+  max_users: number;
+  max_locations: number;
+  max_items: number;
+  usage: {
+    users: number;
+    locations: number;
+    items: number;
+  };
+  features: PlanFeatures;
+  is_users_override: boolean;
+  is_locations_override: boolean;
+  is_items_override: boolean;
+}
+
+export interface PlatformCompanyLocation {
+  id: number;
+  company_id: number;
+  name: string;
+  branch_code?: string;
+  code?: string;
+  type: "godown" | "factory" | "office" | "warehouse";
+  address?: string;
+  city?: string;
+  state?: string;
+  pincode?: string;
+  is_default: boolean;
+  active: boolean;
+  created_at: string;
+}
+
+export interface PlatformDevice {
+  id: string;
+  company_id: number;
+  user_id?: string;
+  platform: "android" | "ios" | "web";
+  device_name?: string;
+  app_version?: string;
+  os_version?: string;
+  bound_at: string;
+  last_seen_at: string;
+  revoked_at?: string;
+  revoke_reason?: string;
+}
+
+export interface PlatformPlan {
+  code: "store";
+  name: string;
+  description?: string;
+  pricing_model?: "flat" | "per_location";
+  price_monthly_inr: number;
+  price_yearly_inr: number;
+  max_users: number;
+  max_locations: number;
+  max_items: number;
+  trial_days: number;
+  features: PlanFeatures;
+  is_active: boolean;
+}
+
+export interface PlatformSubscription {
+  subscription_id: string;
+  plan_code: "store";
+  status: "trialing" | "active" | "past_due" | "canceled" | "expired";
+  billing_cycle: "monthly" | "yearly";
+  duration_days: number;
+  period_start: string;
+  period_end: string;
+  trial_end?: string;
+  location_quantity?: number;
+  unit_price_locked_in?: number;
+  price_locked_in: number;
+  currency: string;
+  auto_renew: boolean;
+  cancel_at_period_end: boolean;
+}
+
+export interface PlatformInvoice {
+  invoice_id: string;
+  invoice_number: string;
+  invoice_date: string;
+  subtotal: number;
+  discount_amount: number;
+  tax_amount: number;
+  total: number;
+  status: "draft" | "open" | "paid" | "void" | "uncollectible";
+  due_at?: string;
+  paid_at?: string;
+}
+
+export interface PlatformPayment {
+  payment_id: string;
+  invoice_id?: string;
+  amount: number;
+  currency: string;
+  status: string;
+  method?: string;
+  reference_number?: string;
+  notes?: string;
+  paid_at?: string;
+  created_at: string;
+}
+
+export interface PlatformCoupon {
+  coupon_id: string;
+  code: string;
+  description?: string;
+  discount_type: "percent" | "fixed_amount";
+  discount_value: number;
+  max_redemptions?: number;
+  current_redemptions: number;
+  applicable_plan_codes?: string[];
+  min_billing_cycle?: "monthly" | "yearly";
+  is_active: boolean;
+}
+
+export interface PlatformAdminRole {
+  id: string;
+  name: string;
+  level: number;
+  type: number;
+  is_system_role: boolean;
+  description?: string;
+  permission_count: number;
+}
+
+export interface PlatformAdmin {
+  id: string;
+  username: string;
+  full_name: string;
+  phone?: string;
+  role: {
+    id: string;
+    name: string;
+    type: number;
+  };
+  is_active: boolean;
+  last_login?: string;
+  created_at: string;
+}
+
+export interface AuditLogRow {
+  id: number;
+  company_id?: number;
+  platform_admin_id?: string;
+  company_user_id?: string;
+  device_id?: string;
+  action: string;
+  entity_type: string;
+  entity_id?: string;
+  before_json?: Record<string, unknown> | null;
+  after_json?: Record<string, unknown> | null;
+  ip_address?: string;
+  user_agent?: string;
+  created_at: string;
+}
+
+export interface AuditLogQuery {
+  search?: string;
+  action?: string;
+  entity_type?: string;
+  entity_id?: string;
+  company_id?: number;
+  admin_id?: string;
+  user_id?: string;
+  from?: string;
+  to?: string;
+  limit?: number;
+  offset?: number;
+}
+
+export interface PlatformCompanyUser {
+  user_id: string;
+  username: string;
+  full_name: string;
+  phone: string;
+  role_name: string;
+  is_active: boolean;
+  last_login?: string;
+  joined_at: string;
+}
+
+export interface UpdatePlatformCompanyUserRequest {
+  username?: string;
+  full_name?: string;
+  phone?: string;
+}
+
+2. @mr-store/api-client (endpoints.ts)
+
+Only the Store Billing section (getStoreBillingOverview & createStoreCheckout)
+needed changes—here is the full updated endpoints.ts:
+
+import type {
+  ActorSummary,
+  ApprovalRequest,
+  BatchChoice,
+  BulkSetupJob,
+  Category,
+  CompanyRole,
+  CompanySettings,
+  CostCenter,
+  Employee,
+  Item,
+  ItemVendor,
+  LoginRequest,
+  LoginResponse,
+  LowStockItem,
+  NotificationListResponse,
+  OutputEntry,
+  OutputListResponse,
+  PaginatedResponse,
+  Person,
+  ReorderRule,
+  SnapshotResponse,
+  StockBalance,
+  StockTakeSession,
+  StockTransaction,
+  StoreLocation,
+  StoreNotification,
+  SyncBatch,
+  SyncOpType,
+  Vendor,
+} from "@mr-store/shared-types";
+import type { MrStoreApiClient } from "./client";
+
+export function createStoreApi(client: MrStoreApiClient) {
+  return {
+    // Auth
+    login: (body: LoginRequest) =>
+      client.request<LoginResponse>("/auth/login", { method: "POST", body, skipAuth: true }),
+    selectCompany: (selection_token: string, company_uuid: string) =>
+      client.request<LoginResponse>("/auth/select-company", {
+        method: "POST",
+        body: { selection_token, company_uuid },
+        skipAuth: true,
+      }),
+    me: () => client.request<ActorSummary>("/auth/me"),
+    logout: () => client.request<{ logged_out: boolean }>("/auth/logout", { method: "POST" }),
+    changePassword: (current_password: string, new_password: string) =>
+      client.request<{ password_changed: boolean }>("/auth/password/change", {
+        method: "POST",
+        body: { current_password, new_password },
+      }),
+
+    // Locations, Roles, Employees, Settings
+    resetEmployeePassword: (
+      userId: string,
+      body: { new_password: string; must_change_password?: boolean },
+    ) =>
+      client.request<{ password_reset: boolean; user_id: string }>(
+        `/store/users/${userId}/reset-password`,
+        { method: "POST", body },
+      ),
+    myLocations: () => client.request<StoreLocation[]>("/store/my-locations"),
+    listLocations: (status: "active" | "inactive" | "all" = "active") =>
+      client.request<StoreLocation[]>("/store/locations", { query: { status } }),
+    createLocation: (body: Partial<StoreLocation> & { name: string; branch_code: string; code: string }) =>
+      client.request<StoreLocation>("/store/locations", { method: "POST", body }),
+    updateLocation: (locationId: number, body: Partial<StoreLocation>) =>
+      client.request<StoreLocation>(`/store/locations/${locationId}`, { method: "PATCH", body }),
+    listRoles: () => client.request<CompanyRole[]>("/store/roles"),
+    createRole: (body: { role_name: string; role_level: number; description?: string; permissions: string[] }) =>
+      client.request<CompanyRole>("/store/roles", { method: "POST", body }),
+    updateRolePermissions: (roleId: string, permissions: string[]) =>
+      client.request<CompanyRole>(`/store/roles/${roleId}/permissions`, { method: "PATCH", body: { permissions } }),
+    listEmployees: (query?: {
+      q?: string;
+      status?: "active" | "inactive" | "all";
+    }) =>
+      client.request<Employee[]>("/store/users", {
+        query,
+      }),
+    createEmployee: (body: Record<string, unknown>) =>
+      client.request<Employee>("/store/users", { method: "POST", body }),
+    updateEmployee: (userId: string, body: Record<string, unknown>) =>
+      client.request<Employee>(`/store/users/${userId}`, { method: "PATCH", body }),
+    getSettings: () => client.request<CompanySettings>("/store/settings"),
+    updateSettings: (body: Partial<CompanySettings> & { clear_threshold_amount?: boolean; clear_threshold_qty?: boolean }) =>
+      client.request<CompanySettings>("/store/settings", { method: "PUT", body }),
+    listItemVendors: (itemId: string) =>
+      client.request<ItemVendor[]>(`/store/items/${itemId}/vendors`),
+    upsertItemVendor: (
+      itemId: string,
+      vendorId: string,
+      body: { last_rate?: number; lead_time_days?: number; is_preferred: boolean },
+    ) =>
+      client.request<{ updated: boolean }>(`/store/items/${itemId}/vendors/${vendorId}`, {
+        method: "PUT",
+        body,
+      }),
+    deleteItemVendor: (itemId: string, vendorId: string) =>
+      client.request<{ deleted: boolean }>(`/store/items/${itemId}/vendors/${vendorId}`, {
+        method: "DELETE",
+      }),
+    listVendorItems: (vendorId: string) =>
+      client.request<ItemVendor[]>(`/store/vendors/${vendorId}/items`),
+
+    // Catalog
+    listCategories: () => client.request<Category[]>("/store/categories"),
+    createCategory: (body: Partial<Category> & { name: string }) =>
+      client.request<Category>("/store/categories", { method: "POST", body }),
+    updateCategory: (id: string, body: Partial<Category>) =>
+      client.request<Category>(`/store/categories/${id}`, { method: "PATCH", body }),
+    listVendors: (q?: string) => client.request<Vendor[]>("/store/vendors", { query: { q } }),
+    createVendor: (body: Partial<Vendor> & { name: string }) =>
+      client.request<Vendor>("/store/vendors", { method: "POST", body }),
+    updateVendor: (id: string, body: Partial<Vendor>) =>
+      client.request<Vendor>(`/store/vendors/${id}`, { method: "PATCH", body }),
+    listCostCenters: (type?: string) => client.request<CostCenter[]>("/store/cost-centers", { query: { type } }),
+    createCostCenter: (body: Partial<CostCenter> & { name: string; type: string }) =>
+      client.request<CostCenter>("/store/cost-centers", { method: "POST", body }),
+    updateCostCenter: (id: string, body: Partial<CostCenter>) =>
+      client.request<CostCenter>(`/store/cost-centers/${id}`, { method: "PATCH", body }),
+    listPersons: (q?: string, godownId?: number) =>
+      client.request<Person[]>("/store/persons", {
+        query: { q, godown_id: godownId },
+      }),
+
+    listItems: (query?: { q?: string; category_id?: string; limit?: number; offset?: number }) =>
+      client.request<PaginatedResponse<Item>>("/store/items", { query }),
+    getItemByQR: (qrToken: string) =>
+      client.request<Item>(`/store/items/qr/${encodeURIComponent(qrToken)}`),
+    createItem: (body: Partial<Item> & { name: string; base_uom: string }) =>
+      client.request<Item>("/store/items", { method: "POST", body }),
+    updateItem: (
+      id: string,
+      body: Partial<Item> & { clear_approval_threshold_qty?: boolean },
+    ) =>
+      client.request<Item>(`/store/items/${id}`, { method: "PATCH", body }),
+    listBalances: (query?: { q?: string; low_only?: boolean }, locationOverride?: string | number) =>
+      client.request<StockBalance[]>("/store/stock/balance", { query, locationOverride }),
+    removeGodownItem: (itemId: string, locationOverride?: string | number) =>
+      client.request<{ removed: boolean }>(`/store/stock/balance/${itemId}`, {
+        method: "DELETE",
+        locationOverride,
+      }),
+    listLowStock: (locationOverride?: string | number) =>
+      client.request<LowStockItem[]>("/store/stock/low-stock", { locationOverride }),
+    listTransactions: (query?: Record<string, string | number | undefined>, locationOverride?: string | number) =>
+      client.request<PaginatedResponse<StockTransaction>>("/store/stock/transactions", { query, locationOverride }),
+    receiveStock: (body: Record<string, unknown>, locationOverride?: string | number) =>
+      client.request<StockTransaction>("/store/stock/receive", { method: "POST", body, locationOverride }),
+    issueStock: (body: Record<string, unknown>, locationOverride?: string | number) =>
+      client.request<StockTransaction>("/store/stock/issue", { method: "POST", body, locationOverride }),
+    returnStock: (body: Record<string, unknown>, locationOverride?: string | number) =>
+      client.request<StockTransaction>("/store/stock/return", { method: "POST", body, locationOverride }),
+    adjustStock: (body: Record<string, unknown>, locationOverride?: string | number) =>
+      client.request<StockTransaction>("/store/stock/adjust", { method: "POST", body, locationOverride }),
+    transferStock: (body: Record<string, unknown>, locationOverride?: string | number) =>
+      client.request<{ transfer_out: StockTransaction; transfer_in: StockTransaction }>("/store/stock/transfer", {
+        method: "POST",
+        body,
+        locationOverride,
+      }),
+    reverseTransaction: (id: string, locationOverride?: string | number) =>
+      client.request<StockTransaction>(`/store/stock/transactions/${id}/reverse`, { method: "POST", locationOverride }),
+    listReorderRules: (locationOverride?: string | number) =>
+      client.request<ReorderRule[]>("/store/stock/reorder-rules", { locationOverride }),
+    upsertReorderRule: (body: Record<string, unknown>, locationOverride?: string | number) =>
+      client.request<ReorderRule>("/store/stock/reorder-rules", { method: "PUT", body, locationOverride }),
+
+    // Store Owner Plan & Billing (Razorpay — Per-Godown Location Pricing)
+    getStoreBillingOverview: () =>
+      client.request<{
+        limits: {
+          Plan: string;
+          PlanName: string;
+          MaxUsers: number;
+          MaxLocations: number;
+          MaxItems: number;
+          PurchasedLocations?: number;
+        };
+        usage: { users: number; locations: number; items: number };
+        subscription: {
+          subscription_id: string;
+          plan_code: string;
+          status: string;
+          billing_cycle: string;
+          period_end: string;
+          location_quantity?: number;
+          unit_price_locked_in?: number;
+          price_locked_in?: number;
+          days_remaining: number;
+          is_in_trial: boolean;
+          is_usable: boolean;
+        } | null;
+        plans: Array<{
+          code: string;
+          name: string;
+          description?: string;
+          pricing_model?: string;
+          price_monthly_inr: number;
+          price_yearly_inr: number;
+          max_users: number;
+          max_locations: number;
+          max_items: number;
+          features: Record<string, boolean>;
+        }>;
+      }>("/store/billing/overview"),
+    listStoreInvoices: () =>
+      client.request<{
+        items: Array<{
+          invoice_id: string;
+          invoice_number: string;
+          invoice_date: string;
+          total: number;
+          status: string;
+        }>;
+      }>("/store/billing/invoices"),
+    previewStoreCoupon: (body: {
+      code: string;
+      plan_code: string;
+      billing_cycle: string;
+      base_amount: number;
+    }) =>
+      client.request<{
+        base_amount: number;
+        discount_amount: number;
+        final_amount: number;
+      }>("/store/billing/coupons/preview", { method: "POST", body }),
+    createStoreCheckout: (body: {
+      plan_code: string;
+      billing_cycle: string;
+      location_quantity?: number;
+      coupon_code?: string;
+    }) =>
+      client.request<{
+        free_activation: boolean;
+        key_id?: string;
+        order_id?: string;
+        amount_paise: number;
+        currency: string;
+        invoice_id: string;
+        invoice_number: string;
+        total: number;
+      }>("/store/billing/checkout", { method: "POST", body }),
+    verifyStoreRazorpay: (body: {
+      razorpay_order_id: string;
+      razorpay_payment_id: string;
+      razorpay_signature: string;
+    }) =>
+      client.request<{ payment_id: string; status: string }>(
+        "/store/billing/verify",
+        { method: "POST", body },
+      ),
+
+    bulkImportCategories: (csv_text: string) =>
+      client.request<BulkSetupJob>("/store/categories/bulk", {
+        method: "POST",
+        body: { csv_text },
+      }),
+    bulkImportVendors: (csv_text: string) =>
+      client.request<BulkSetupJob>("/store/vendors/bulk", {
+        method: "POST",
+        body: { csv_text },
+      }),
+    bulkImportItems: (csv_text: string) =>
+      client.request<BulkSetupJob>("/store/items/bulk", {
+        method: "POST",
+        body: { csv_text },
+      }),
+    bulkImportStock: (csv_text: string) =>
+      client.request<BulkSetupJob>("/store/stock/bulk", {
+        method: "POST",
+        body: { csv_text },
+      }),
+    bulkImportLocations: (csv_text: string) =>
+      client.request<BulkSetupJob>("/store/locations/bulk", {
+        method: "POST",
+        body: { csv_text },
+      }),
+    bulkImportEmployees: (csv_text: string) =>
+      client.request<BulkSetupJob>("/store/users/bulk", {
+        method: "POST",
+        body: { csv_text },
+      }),
+    getBulkSetupJob: (jobId: string) =>
+      client.request<BulkSetupJob>(`/store/bulk-setup/${jobId}`),
+    listBulkSetupJobs: () =>
+      client.request<BulkSetupJob[]>("/store/bulk-setup"),
+
+    // Notifications
+    listNotifications: (query?: { unread_only?: boolean; limit?: number; offset?: number }) =>
+      client.request<NotificationListResponse>("/store/notifications", { query }),
+    unreadCount: () => client.request<{ unread_count: number }>("/store/notifications/unread-count"),
+    markNotificationRead: (id: string) =>
+      client.request<StoreNotification>(`/store/notifications/${id}/read`, { method: "POST" }),
+    markAllNotificationsRead: () =>
+      client.request<{ marked_read: number }>("/store/notifications/read-all", { method: "POST" }),
+    registerPushToken: (push_token: string) =>
+      client.request<{ registered: boolean }>("/store/notifications/push-token", {
+        method: "PUT",
+        body: { push_token },
+      }),
+
+    // Approvals
+    listApprovals: (query?: { status?: string; request_type?: string; limit?: number; offset?: number }) =>
+      client.request<PaginatedResponse<ApprovalRequest>>("/store/approvals", { query }),
+    approveRequest: (id: string, notes?: string) =>
+      client.request<ApprovalRequest>(`/store/approvals/${id}/approve`, { method: "POST", body: { notes } }),
+    rejectRequest: (id: string, rejection_reason: string, notes?: string) =>
+      client.request<ApprovalRequest>(`/store/approvals/${id}/reject`, {
+        method: "POST",
+        body: { rejection_reason, notes },
+      }),
+
+    // Stock Takes
+    listStockTakes: (query?: { status?: string; limit?: number; offset?: number }, locationOverride?: string | number) =>
+      client.request<PaginatedResponse<StockTakeSession>>("/store/stock-takes", { query, locationOverride }),
+    startStockTake: (body: { uuid?: string; notes?: string; preload_items?: boolean }, locationOverride?: string | number) =>
+      client.request<StockTakeSession>("/store/stock-takes", { method: "POST", body, locationOverride }),
+    getStockTake: (id: string, locationOverride?: string | number) =>
+      client.request<StockTakeSession>(`/store/stock-takes/${id}`, { locationOverride }),
+    upsertStockTakeLines: (id: string, lines: Array<Record<string, unknown>>, locationOverride?: string | number) =>
+      client.request<StockTakeSession>(`/store/stock-takes/${id}/lines`, {
+        method: "PUT",
+        body: { lines },
+        locationOverride,
+      }),
+    submitStockTake: (id: string, notes?: string, locationOverride?: string | number) =>
+      client.request<StockTakeSession>(`/store/stock-takes/${id}/submit`, {
+        method: "POST",
+        body: { notes },
+        locationOverride,
+      }),
+    approveStockTake: (id: string, locationOverride?: string | number) =>
+      client.request<StockTakeSession>(`/store/stock-takes/${id}/approve`, { method: "POST", locationOverride }),
+    rejectStockTake: (id: string, rejection_reason: string, locationOverride?: string | number) =>
+      client.request<StockTakeSession>(`/store/stock-takes/${id}/reject`, {
+        method: "POST",
+        body: { rejection_reason },
+        locationOverride,
+      }),
+
+    // Production Output
+    listBatches: (q?: string) =>
+      client.request<BatchChoice[]>("/store/production/batches", { query: { q } }),
+    updateOutputEntry: (
+      id: string,
+      body: { quantity_produced?: number; quantity_rejected?: number; notes?: string },
+    ) =>
+      client.request<OutputEntry>(`/store/production/output/${id}`, {
+        method: "PATCH",
+        body,
+      }),
+    listOutputEntries: (query?: Record<string, string | number | undefined>) =>
+      client.request<OutputListResponse>("/store/production/output", { query }),
+    createOutputEntry: (body: Record<string, unknown>) =>
+      client.request<OutputEntry>("/store/production/output", { method: "POST", body }),
+
+    // MIS Reports & CSV Export
+    getReport: <T = Record<string, unknown>>(
+      reportKey: string,
+      query?: Record<string, string | number | boolean | undefined>,
+      locationOverride?: string | number,
+    ) => client.request<T>(`/store/reports/${reportKey}`, { query, locationOverride }),
+    exportReportCSV: (
+      reportKey: string,
+      query?: Record<string, string | number | boolean | undefined>,
+      locationOverride?: string | number,
+    ) =>
+      client.requestRawText(`/store/reports/${reportKey}`, {
+        query: { ...query, format: "csv" },
+        locationOverride,
+      }),
+
+    // Offline Sync API
+    getSyncSnapshot: (updated_after?: string) =>
+      client.request<SnapshotResponse>("/store/sync/snapshot", {
+        query: { updated_after },
+        timeoutMs: 30000,
+      }),
+    enqueueSyncBatch: (
+      body: {
+        client_batch_id: string;
+        operations: Array<{
+          seq: number;
+          op_type: SyncOpType;
+          client_txn_id: string;
+          device_timestamp: string;
+          payload: Record<string, unknown>;
+        }>;
+      },
+      locationId: number,
+    ) =>
+      client.request<{ batch: SyncBatch; poll_after_ms: number }>("/store/sync/batch", {
+        method: "POST",
+        body,
+        locationOverride: locationId,
+      }),
+    getSyncBatch: (batchId: string) => client.request<SyncBatch>(`/store/sync/batch/${batchId}`),
+    listSyncBatches: (query?: { status?: string; limit?: number; offset?: number }) =>
+      client.request<PaginatedResponse<SyncBatch>>("/store/sync/batches", { query }),
+  };
+}
+
+export type StoreApi = ReturnType<typeof createStoreApi>;
+
+3. src/app/platform/billing/page.tsx
+
+"use client";
+
+import React, { useCallback, useEffect, useState } from "react";
+import type {
+  PlatformCoupon,
+  PlatformPlan,
+} from "@mr-store/shared-types";
+
+import { PlatformShell } from "../../../components/PlatformShell";
+import { usePlatformAuth } from "../../../context/PlatformAuthContext";
+
+type CouponFilter = "active" | "inactive" | "all";
+
+export default function PlatformBillingPage() {
+  const { api, actor } = usePlatformAuth();
+
+  const [plans, setPlans] = useState<PlatformPlan[]>([]);
+  const [coupons, setCoupons] = useState<PlatformCoupon[]>([]);
+
+  const [code, setCode] = useState("");
+  const [discountType, setDiscountType] = useState<
+    "percent" | "fixed_amount"
+  >("percent");
+  const [discountValue, setDiscountValue] = useState("20");
+
+  const [couponFilter, setCouponFilter] =
+    useState<CouponFilter>("active");
+
+  const [err, setErr] = useState("");
+  const [msg, setMsg] = useState("");
+
+  const [loading, setLoading] = useState(true);
+  const [creating, setCreating] = useState(false);
+  const [updatingCouponID, setUpdatingCouponID] =
+    useState<string | null>(null);
+
+  const loadAll = useCallback(async () => {
+    if (!actor) return;
+
+    try {
+      setErr("");
+
+      const [p, c] = await Promise.all([
+        api.listPlans(),
+        api.listCoupons(couponFilter),
+      ]);
+
+      setPlans(p);
+      setCoupons(c);
+    } catch (e: unknown) {
+      setErr(
+        e instanceof Error
+          ? e.message
+          : "Failed to load billing catalog"
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [actor, api, couponFilter]);
+
+  useEffect(() => {
+    void loadAll();
+  }, [loadAll]);
+
+  const handleCreateCoupon = async (
+    e: React.FormEvent<HTMLFormElement>
+  ) => {
+    e.preventDefault();
+
+    setErr("");
+    setMsg("");
+
+    const normalizedCode = code.trim().toUpperCase();
+    const value = Number(discountValue);
+
+    if (!normalizedCode) {
+      setErr("Coupon code is required.");
+      return;
+    }
+
+    if (!Number.isFinite(value) || value <= 0) {
+      setErr("Discount value must be greater than zero.");
+      return;
+    }
+
+    if (discountType === "percent" && value > 100) {
+      setErr("Percentage discount cannot exceed 100%.");
+      return;
+    }
+
+    setCreating(true);
+
+    try {
+      await api.createCoupon({
+        code: normalizedCode,
+        discount_type: discountType,
+        discount_value: value,
+        applicable_plan_codes: ["store"],
+      });
+
+      setCode("");
+      setDiscountValue("20");
+
+      setMsg(`Coupon ${normalizedCode} created successfully.`);
+
+      await loadAll();
+    } catch (e: unknown) {
+      setErr(
+        e instanceof Error
+          ? e.message
+          : "Failed to create coupon"
+      );
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const handleCouponStatusChange = async (
+    coupon: PlatformCoupon
+  ) => {
+    if (updatingCouponID !== null) return;
+
+    const nextStatus = !coupon.is_active;
+
+    const confirmed = window.confirm(
+      `Are you sure you want to ${
+        nextStatus ? "activate" : "deactivate"
+      } ${coupon.code}?\n\n` +
+        (
+          nextStatus
+            ? "This coupon will become eligible for new billing transactions, subject to its validity and redemption limits."
+            : "This coupon will no longer be eligible for new billing transactions."
+        ) +
+        "\n\nExisting redemption history and redemption counts will remain unchanged."
+    );
+
+    if (!confirmed) return;
+
+    setErr("");
+    setMsg("");
+    setUpdatingCouponID(coupon.coupon_id);
+
+    try {
+      await api.updateCouponStatus(
+        coupon.coupon_id,
+        nextStatus
+      );
+
+      setMsg(
+        `Coupon ${coupon.code} has been ${
+          nextStatus ? "activated" : "deactivated"
+        } successfully.`
+      );
+
+      await loadAll();
+    } catch (e: unknown) {
+      setErr(
+        e instanceof Error
+          ? e.message
+          : "Failed to update coupon status"
+      );
+    } finally {
+      setUpdatingCouponID(null);
+    }
+  };
+
+  const activeCoupons = coupons.filter(
+    (c) => c.is_active
+  ).length;
+
+  const inactiveCoupons = coupons.filter(
+    (c) => !c.is_active
+  ).length;
+
+  return (
+    <PlatformShell>
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl font-extrabold text-slate-900">
+            Plans & Promo Coupons
+          </h1>
+
+          <p className="text-sm text-slate-500 mt-1">
+            Manage subscription pricing (₹500/godown/month) and promotional discounts.
+          </p>
+        </div>
+
+        {msg && (
+          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold">
+            {msg}
+          </div>
+        )}
+
+        {err && (
+          <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-semibold">
+            {err}
+          </div>
+        )}
+
+        {/* Subscription Plans */}
+        <section className="space-y-3">
+          <div>
+            <h2 className="font-bold text-slate-900">
+              Subscription Plan
+            </h2>
+
+            <p className="text-xs text-slate-500">
+              Per-godown location pricing and included features.
+            </p>
+          </div>
+
+          {loading ? (
+            <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center text-sm text-slate-500">
+              Loading plans...
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {plans.map((p) => {
+                const isPerLoc =
+                  p.pricing_model === "per_location" ||
+                  p.max_locations === 1;
+                return (
+                  <div
+                    key={p.code}
+                    className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3"
+                  >
+                    <div className="flex justify-between items-center gap-2">
+                      <span className="font-extrabold text-lg text-slate-900">
+                        {p.name}
+                      </span>
+
+                      <span className="text-xs font-mono uppercase bg-indigo-50 text-indigo-700 px-2 py-1 rounded">
+                        {p.code}
+                      </span>
+                    </div>
+
+                    <p className="text-xs text-slate-500">
+                      {p.description}
+                    </p>
+
+                    <div className="text-xl font-extrabold text-slate-900">
+                      ₹{p.price_monthly_inr}
+                      {isPerLoc ? "/godown/mo" : "/mo"}
+
+                      <span className="text-xs font-semibold text-slate-500 ml-1.5">
+                        (₹{p.price_yearly_inr}
+                        {isPerLoc ? "/godown/yr" : "/yr"})
+                      </span>
+                    </div>
+
+                    <div className="text-xs text-slate-600 pt-3 border-t space-y-2">
+                      <div>
+                        Users:{" "}
+                        {p.max_users === -1
+                          ? "Unlimited"
+                          : p.max_users}
+                        {" • "}
+                        Godowns:{" "}
+                        {isPerLoc
+                          ? `${p.max_locations} per paid slot`
+                          : p.max_locations === -1
+                            ? "Unlimited"
+                            : p.max_locations}
+                        {" • "}
+                        Items:{" "}
+                        {p.max_items === -1
+                          ? "Unlimited"
+                          : p.max_items}
+                      </div>
+
+                      <div>
+                        <span className="font-semibold">
+                          Features:
+                        </span>{" "}
+                        {Object.entries(p.features)
+                          .filter(([, v]) => v)
+                          .map(([k]) => k)
+                          .join(", ") || "Basic only"}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {/* Coupons */}
+        <section className="bg-white rounded-2xl border border-slate-200 p-5 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-bold text-slate-900">
+                Promo Coupons
+              </h2>
+
+              <p className="text-xs text-slate-500 mt-1">
+                Create, activate and deactivate promotional coupon codes.
+              </p>
+            </div>
+
+            <div className="flex gap-2 text-xs font-semibold">
+              <span className="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700">
+                {activeCoupons} Active
+              </span>
+
+              <span className="px-3 py-1.5 rounded-full bg-slate-100 text-slate-600">
+                {inactiveCoupons} Inactive
+              </span>
+            </div>
+          </div>
+
+          <form
+            onSubmit={handleCreateCoupon}
+            className="bg-slate-50 border border-slate-200 rounded-xl p-4"
+          >
+            <h3 className="text-sm font-bold text-slate-800 mb-3">
+              Create New Coupon
+            </h3>
+
+            <div className="flex flex-wrap gap-3 items-end">
+              <div className="flex-1 min-w-[150px]">
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  Coupon Code
+                </label>
+
+                <input
+                  required
+                  minLength={3}
+                  maxLength={50}
+                  value={code}
+                  onChange={(e) =>
+                    setCode(e.target.value.toUpperCase())
+                  }
+                  placeholder="E.G. LAUNCH20"
+                  className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm uppercase outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  Discount Type
+                </label>
+
+                <select
+                  value={discountType}
+                  onChange={(e) =>
+                    setDiscountType(
+                      e.target.value as
+                        | "percent"
+                        | "fixed_amount"
+                    )
+                  }
+                  className="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+                  <option value="percent">
+                    Percent (%)
+                  </option>
+                  <option value="fixed_amount">
+                    Fixed (₹)
+                  </option>
+                </select>
+              </div>
+
+              <div className="w-28">
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  Discount
+                </label>
+
+                <input
+                  type="number"
+                  min="0.01"
+                  max={
+                    discountType === "percent"
+                      ? 100
+                      : undefined
+                  }
+                  step="any"
+                  required
+                  value={discountValue}
+                  onChange={(e) =>
+                    setDiscountValue(e.target.value)
+                  }
+                  className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={creating}
+                className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {creating
+                  ? "Creating..."
+                  : "+ Create Coupon"}
+              </button>
+            </div>
+
+            <p className="text-xs text-slate-500 mt-3">
+              New coupons apply to the Store (₹500/godown) plan.
+            </p>
+          </form>
+
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <h3 className="text-sm font-bold text-slate-800">
+                Coupon List
+              </h3>
+
+              <div className="flex flex-wrap gap-2">
+                {(
+                  ["active", "inactive", "all"] as const
+                ).map((filter) => (
+                  <button
+                    key={filter}
+                    type="button"
+                    onClick={() => setCouponFilter(filter)}
+                    className={`rounded-lg px-3 py-2 text-xs font-bold capitalize transition-colors ${
+                      couponFilter === filter
+                        ? "bg-slate-900 text-white"
+                        : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                    }`}
+                  >
+                    {filter === "all"
+                      ? "All Coupons"
+                      : `${filter} Coupons`}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs text-slate-500">
+                Showing {coupons.length}{" "}
+                {couponFilter === "all"
+                  ? "coupons"
+                  : `${couponFilter} coupons`}
+              </span>
+            </div>
+
+            {loading ? (
+              <div className="py-8 text-center text-sm text-slate-500">
+                Loading coupons...
+              </div>
+            ) : coupons.length === 0 ? (
+              <div className="py-10 text-center border border-dashed border-slate-200 rounded-xl">
+                <p className="text-sm font-semibold text-slate-600">
+                  No {couponFilter === "all"
+                    ? ""
+                    : `${couponFilter} `}
+                  coupons found.
+                </p>
+
+                <p className="text-xs text-slate-400 mt-1">
+                  {couponFilter === "active"
+                    ? "There are currently no active coupons."
+                    : couponFilter === "inactive"
+                      ? "There are currently no inactive coupons."
+                      : "Create your first promotional coupon above."}
+                </p>
+              </div>
+            ) : (
+              <div className="divide-y divide-slate-100">
+                {coupons.map((c) => (
+                  <div
+                    key={c.coupon_id}
+                    className="py-4 flex flex-wrap items-center justify-between gap-4"
+                  >
+                    <div className="space-y-1.5 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono font-bold text-slate-900">
+                          {c.code}
+                        </span>
+
+                        <span className="text-xs text-slate-500">
+                          (
+                          {c.discount_type === "percent"
+                            ? `${c.discount_value}% off`
+                            : `₹${c.discount_value} off`}
+                          )
+                        </span>
+
+                        <span
+                          className={`text-[10px] font-extrabold px-2 py-1 rounded-full ${
+                            c.is_active
+                              ? "bg-emerald-50 text-emerald-700"
+                              : "bg-red-50 text-red-700"
+                          }`}
+                        >
+                          {c.is_active
+                            ? "ACTIVE"
+                            : "INACTIVE"}
+                        </span>
+                      </div>
+
+                      {c.description && (
+                        <p className="text-xs text-slate-500">
+                          {c.description}
+                        </p>
+                      )}
+
+                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
+                        <span>
+                          Redeemed:{" "}
+                          <strong className="text-slate-700">
+                            {c.current_redemptions}
+                          </strong>
+                        </span>
+
+                        {c.max_redemptions != null && (
+                          <span>
+                            Max redemptions:{" "}
+                            <strong className="text-slate-700">
+                              {c.max_redemptions}
+                            </strong>
+                          </span>
+                        )}
+
+                        {c.applicable_plan_codes?.length ? (
+                          <span>
+                            Plans:{" "}
+                            {c.applicable_plan_codes.join(", ")}
+                          </span>
+                        ) : null}
+                      </div>
+
+                      {!c.is_active && (
+                        <p className="text-xs text-red-600 font-medium">
+                          This coupon is not eligible for new billing transactions.
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="shrink-0">
+                      <button
+                        type="button"
+                        disabled={
+                          updatingCouponID !== null
+                        }
+                        onClick={() =>
+                          void handleCouponStatusChange(c)
+                        }
+                        className={`px-3 py-2 rounded-lg border text-xs font-bold disabled:opacity-50 disabled:cursor-not-allowed ${
+                          c.is_active
+                            ? "border-red-200 bg-white text-red-600 hover:bg-red-50"
+                            : "border-emerald-200 bg-white text-emerald-700 hover:bg-emerald-50"
+                        }`}
+                      >
+                        {updatingCouponID === c.coupon_id
+                          ? "Updating..."
+                          : c.is_active
+                            ? "Deactivate"
+                            : "Activate"}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      </div>
+    </PlatformShell>
+  );
+}
+
+4. src/app/platform/companies/[uuid]/page.tsx
+
+"use client";
+
+import React, { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { ArrowLeft, KeyRound, Pencil, ShieldAlert, X } from "lucide-react";
+import type {
+  PlatformCompany,
+  PlatformCompanyLimits,
+  PlatformCompanyLocation,
+  PlatformCompanyUser,
+  PlatformDevice,
+  PlatformInvoice,
+  PlatformPayment,
+  PlatformSubscription,
+  UpdatePlatformCompanyUserRequest,
+} from "@mr-store/shared-types";
+import { PlatformShell } from "../../../../components/PlatformShell";
+import { usePlatformAuth } from "../../../../context/PlatformAuthContext";
+
+export default function PlatformCompanyDetailPage() {
+  const { uuid } = useParams<{ uuid: string }>();
+  const { api, actor } = usePlatformAuth();
+
+  const [company, setCompany] = useState<PlatformCompany | null>(null);
+  const [limits, setLimits] = useState<PlatformCompanyLimits | null>(null);
+  const [sub, setSub] = useState<PlatformSubscription | null>(null);
+  const [locations, setLocations] = useState<PlatformCompanyLocation[]>([]);
+  const [users, setUsers] = useState<PlatformCompanyUser[]>([]);
+  const [devices, setDevices] = useState<PlatformDevice[]>([]);
+  const [invoices, setInvoices] = useState<PlatformInvoice[]>([]);
+  const [payments, setPayments] = useState<PlatformPayment[]>([]);
+  const [msg, setMsg] = useState("");
+  const [err, setErr] = useState("");
+
+  // Edit user form state
+  const [editingUser, setEditingUser] = useState<PlatformCompanyUser | null>(null);
+  const [editUsername, setEditUsername] = useState("");
+  const [editFullName, setEditFullName] = useState("");
+  const [editPhone, setEditPhone] = useState("");
+  const [savingUser, setSavingUser] = useState(false);
+
+  // Overrides form
+  const [maxUsers, setMaxUsers] = useState("");
+  const [maxLocs, setMaxLocs] = useState("");
+  const [maxItems, setMaxItems] = useState("");
+  const [overrideReason, setOverrideReason] = useState("manual adjustment");
+
+  // Add location form
+  const [locName, setLocName] = useState("");
+  const [locBranch, setLocBranch] = useState("");
+  const [locCode, setLocCode] = useState("");
+  const [locCity, setLocCity] = useState("");
+
+  // Invoice form (₹500/godown)
+  const [invPlan, setInvPlan] = useState("store");
+  const [invSubtotal, setInvSubtotal] = useState("500");
+
+  const loadAll = useCallback(async () => {
+    if (!actor || !uuid) return;
+    setErr("");
+    try {
+      const [c, lim, locs, devs, usrs] = await Promise.all([
+        api.getCompany(uuid),
+        api.getCompanyLimits(uuid),
+        api.listCompanyLocations(uuid),
+        api.listCompanyDevices(uuid),
+        api.listCompanyUsers(uuid),
+      ]);
+      setCompany(c);
+      setLimits(lim);
+      setLocations(locs);
+      setDevices(devs);
+      setUsers(usrs);
+      api.getSubscription(uuid).then((s) => {
+        setSub(s);
+        const qty = s.location_quantity && s.location_quantity > 0 ? s.location_quantity : 1;
+        setInvSubtotal(String(qty * 500));
+      }).catch(() => setSub(null));
+      api.listInvoices(uuid).then(setInvoices).catch(() => {});
+      api.listPayments(uuid).then(setPayments).catch(() => {});
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : "Failed to load company");
+    }
+  }, [actor, api, uuid]);
+
+  useEffect(() => {
+    void loadAll();
+  }, [loadAll]);
+
+  const handleStatus = async (to: string) => {
+    const reason = prompt(`Reason for transitioning to "${to}":`, "platform admin update");
+    if (reason === null) return;
+    setErr("");
+    setMsg("");
+    try {
+      await api.transitionCompanyStatus(uuid, to, reason);
+      setMsg(`Company status changed to ${to}.`);
+      await loadAll();
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : "Status transition failed");
+    }
+  };
+
+  const handleResetOwnerPassword = async () => {
+    const newPass = prompt("Enter new password for company owner (min 8 chars):");
+    if (!newPass) return;
+    setErr("");
+    setMsg("");
+    try {
+      await api.resetOwnerPassword(uuid, newPass, true);
+      setMsg("Owner password reset! User must change password on next login.");
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : "Reset failed");
+    }
+  };
+
+  const openEditUser = (u: PlatformCompanyUser) => {
+    setEditingUser(u);
+    setEditUsername(u.username);
+    setEditFullName(u.full_name);
+    setEditPhone(u.phone);
+    setErr("");
+    setMsg("");
+  };
+
+  const handleUpdateUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingUser) return;
+
+    setErr("");
+    setMsg("");
+
+    const trimmedUsername = editUsername.trim();
+    const trimmedFullName = editFullName.trim();
+    let normalizedPhone = editPhone.trim().replace(/\s+/g, "");
+    if (/^[6-9]\d{9}$/.test(normalizedPhone)) {
+      normalizedPhone = `+91${normalizedPhone}`;
+    }
+
+    const payload: UpdatePlatformCompanyUserRequest = {};
+    if (trimmedUsername !== editingUser.username) {
+      if (trimmedUsername.length < 3 || trimmedUsername.length > 100) {
+        setErr("Username must be 3–100 characters.");
+        return;
+      }
+      payload.username = trimmedUsername;
+    }
+    if (trimmedFullName !== editingUser.full_name) {
+      if (trimmedFullName.length < 1 || trimmedFullName.length > 255) {
+        setErr("Full name must be 1–255 characters.");
+        return;
+      }
+      payload.full_name = trimmedFullName;
+    }
+    if (normalizedPhone !== editingUser.phone) {
+      if (!/^\+91[6-9]\d{9}$/.test(normalizedPhone)) {
+        setErr("Phone must be a valid India mobile in E.164 format (+91 followed by 10 digits starting 6–9).");
+        return;
+      }
+      payload.phone = normalizedPhone;
+    }
+
+    if (Object.keys(payload).length === 0) {
+      setEditingUser(null);
+      return;
+    }
+
+    setSavingUser(true);
+    try {
+      await api.updateCompanyUser(uuid, editingUser.user_id, payload);
+      setMsg(`Updated user "${trimmedUsername}".`);
+      setEditingUser(null);
+      await loadAll();
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : "Failed to update user");
+    } finally {
+      setSavingUser(false);
+    }
+  };
+
+  const handleRevokeDevice = async (deviceId: string) => {
+    const reason = prompt("Reason for revoking device:", "lost or replaced phone");
+    if (!reason) return;
+    setErr("");
+    try {
+      await api.revokeDevice(deviceId, reason);
+      setMsg(`Device ${deviceId} revoked.`);
+      await loadAll();
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : "Revoke failed");
+    }
+  };
+
+  const handleSaveOverrides = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErr("");
+    setMsg("");
+    try {
+      await api.updateCompanyLimits(uuid, {
+        max_users_override: maxUsers ? Number(maxUsers) : undefined,
+        max_locations_override: maxLocs ? Number(maxLocs) : undefined,
+        max_items_override: maxItems ? Number(maxItems) : undefined,
+        reason: overrideReason,
+      });
+      setMsg("Limit overrides saved.");
+      await loadAll();
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : "Failed to update limits");
+    }
+  };
+
+  const handleRecordPayment = async (inv: PlatformInvoice) => {
+    const ref = prompt(`Enter payment reference/UTR for ${inv.invoice_number} (₹${inv.total}):`, "UPI-MANUAL");
+    if (!ref) return;
+    setErr("");
+    try {
+      await api.recordManualPayment(uuid, {
+        invoice_id: inv.invoice_id,
+        amount: inv.total,
+        method: "upi",
+        reference_number: ref,
+        notes: "Recorded via Platform Console",
+        renew_subscription: true,
+      });
+      setMsg(`Payment recorded & subscription renewed for ${inv.invoice_number}.`);
+      await loadAll();
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : "Payment failed");
+    }
+  };
+
+  return (
+    <PlatformShell>
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <Link href="/platform" className="p-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50">
+              <ArrowLeft className="w-4 h-4" />
+            </Link>
+            <div>
+              <h1 className="text-2xl font-extrabold text-slate-900">{company?.name ?? "Loading..."}</h1>
+              <div className="text-xs text-slate-500 font-mono">
+                {company?.slug} • {company?.company_uuid}
+              </div>
+            </div>
+          </div>
+
+          {company && (
+            <div className="flex flex-wrap gap-2">
+              {company.status !== "active" && company.status !== "closed" && (
+                <button onClick={() => handleStatus("active")} className="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">
+                  Activate
+                </button>
+              )}
+              {(company.status === "trial" || company.status === "active") && (
+                <button onClick={() => handleStatus("suspended")} className="px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold">
+                  Suspend
+                </button>
+              )}
+              {company.status !== "closed" && (
+                <button onClick={() => handleStatus("closed")} className="px-3.5 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">
+                  Close Permanently
+                </button>
+              )}
+              <button onClick={handleResetOwnerPassword} className="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5">
+                <KeyRound className="w-3.5 h-3.5" /> Reset Owner Password
+              </button>
+            </div>
+          )}
+        </div>
+
+        {msg && <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold">{msg}</div>}
+        {err && <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-semibold">{err}</div>}
+
+        {/* Subscription & Limits Row */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div className="flex justify-between items-center">
+              <h2 className="font-bold text-slate-900">Subscription & Plan</h2>
+              <span className="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold uppercase">
+                {sub?.plan_code ?? company?.plan} • {sub?.status ?? company?.status}
+              </span>
+            </div>
+            {sub && (
+              <div className="text-xs text-slate-600 space-y-1">
+                <div>
+                  Cycle: <strong>{sub.billing_cycle}</strong> • Godowns:{" "}
+                  <strong>{sub.location_quantity ?? company?.purchased_locations ?? 1}</strong> • Price Locked:{" "}
+                  <strong>₹{sub.price_locked_in}</strong>
+                  {sub.unit_price_locked_in ? ` (₹${sub.unit_price_locked_in}/godown)` : ""}
+                </div>
+                <div>Period: {new Date(sub.period_start).toLocaleDateString()} → {new Date(sub.period_end).toLocaleDateString()}</div>
+              </div>
+            )}
+            <div className="flex flex-wrap gap-2 pt-1">
+              <button
+                onClick={async () => {
+                  setErr("");
+                  setMsg("");
+                  try {
+                    await api.renewSubscription(uuid);
+                    setMsg("Subscription renewed.");
+                    await loadAll();
+                  } catch (e: unknown) {
+                    setErr(e instanceof Error ? e.message : "Renew failed");
+                  }
+                }}
+                className="px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold"
+              >
+                Renew Now
+              </button>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <h2 className="font-bold text-slate-900">Limits & Live Usage (-1 = Unlimited)</h2>
+            {limits && (
+              <div className="grid grid-cols-3 gap-3 text-center">
+                <div className="p-3 rounded-xl bg-slate-50">
+                  <div className="text-xs text-slate-500">Users</div>
+                  <div className="text-lg font-extrabold">{limits.usage.users} / {limits.max_users === -1 ? "∞" : limits.max_users}</div>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-50">
+                  <div className="text-xs text-slate-500">Godowns</div>
+                  <div className="text-lg font-extrabold">{limits.usage.locations} / {limits.max_locations === -1 ? "∞" : limits.max_locations}</div>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-50">
+                  <div className="text-xs text-slate-500">Items</div>
+                  <div className="text-lg font-extrabold">{limits.usage.items} / {limits.max_items === -1 ? "∞" : limits.max_items}</div>
+                </div>
+              </div>
+            )}
+            <form onSubmit={handleSaveOverrides} className="flex flex-wrap gap-2 items-end">
+              <input type="number" placeholder="Max Users" value={maxUsers} onChange={(e) => setMaxUsers(e.target.value)} className="w-24 border rounded-lg px-2 py-1.5 text-xs" />
+              <input type="number" placeholder="Max Godowns" value={maxLocs} onChange={(e) => setMaxLocs(e.target.value)} className="w-28 border rounded-lg px-2 py-1.5 text-xs" />
+              <input type="number" placeholder="Max Items" value={maxItems} onChange={(e) => setMaxItems(e.target.value)} className="w-24 border rounded-lg px-2 py-1.5 text-xs" />
+              <input placeholder="Reason" value={overrideReason} onChange={(e) => setOverrideReason(e.target.value)} className="flex-1 min-w-[120px] border rounded-lg px-2 py-1.5 text-xs" />
+              <button type="submit" className="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">Apply Override</button>
+            </form>
+          </div>
+        </div>
+
+        {/* Users & Owner */}
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-bold text-slate-900">Users & Owner ({users.length})</h2>
+            <span className="text-xs text-slate-500">
+              Username and phone are globally unique; changing either revokes active sessions.
+            </span>
+          </div>
+
+          {editingUser && (
+            <form onSubmit={handleUpdateUser} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="text-xs font-bold text-slate-800">
+                  Editing {editingUser.full_name} ({editingUser.role_name})
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setEditingUser(null)}
+                  className="p-1 rounded-lg text-slate-500 hover:bg-slate-200"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">Username</label>
+                  <input
+                    required
+                    value={editUsername}
+                    onChange={(e) => setEditUsername(e.target.value)}
+                    placeholder="username"
+                    className="w-full border rounded-lg px-2.5 py-1.5 text-xs bg-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">Full Name</label>
+                  <input
+                    required
+                    value={editFullName}
+                    onChange={(e) => setEditFullName(e.target.value)}
+                    placeholder="Full Name"
+                    className="w-full border rounded-lg px-2.5 py-1.5 text-xs bg-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                    Phone (+91 E.164)
+                  </label>
+                  <input
+                    required
+                    value={editPhone}
+                    onChange={(e) => setEditPhone(e.target.value)}
+                    placeholder="+919876543210"
+                    className="w-full border rounded-lg px-2.5 py-1.5 text-xs bg-white font-mono"
+                  />
+                  <div className="text-[10px] text-slate-500 mt-0.5">
+                    Include +91 (10-digit numbers starting 6–9 auto-prepend +91)
+                  </div>
+                </div>
+              </div>
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingUser(null)}
+                  className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-bold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingUser}
+                  className="px-3.5 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold disabled:opacity-50"
+                >
+                  {savingUser ? "Saving..." : "Save Changes"}
+                </button>
+              </div>
+            </form>
+          )}
+
+          <div className="divide-y divide-slate-100 text-sm">
+            {users.length === 0 ? (
+              <p className="text-slate-500 text-sm">No users found.</p>
+            ) : (
+              users.map((u) => (
+                <div key={u.user_id} className="py-2.5 flex flex-wrap items-center justify-between gap-3">
+                  <div className="space-y-0.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-bold text-slate-900">{u.full_name}</span>
+                      <span className="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[11px] font-bold uppercase">
+                        {u.role_name}
+                      </span>
+                      <span
+                        className={`px-2 py-0.5 rounded text-[11px] font-bold uppercase ${
+                          u.is_active
+                            ? "bg-emerald-50 text-emerald-700"
+                            : "bg-slate-100 text-slate-500"
+                        }`}
+                      >
+                        {u.is_active ? "Active" : "Inactive"}
+                      </span>
+                    </div>
+                    <div className="text-xs text-slate-500 font-mono">
+                      @{u.username} • {u.phone || "—"}
+                      {u.last_login ? ` • Last login: ${new Date(u.last_login).toLocaleString()}` : ""}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => openEditUser(u)}
+                    className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1"
+                  >
+                    <Pencil className="w-3.5 h-3.5" /> Edit
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* Locations & Bound Devices */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <h2 className="font-bold text-slate-900">Godowns / Locations ({locations.length})</h2>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setErr("");
+                try {
+                  await api.createCompanyLocation(uuid, {
+                    name: locName,
+                    branch_code: locBranch.toUpperCase(),
+                    code: locCode.toUpperCase(),
+                    type: "godown",
+                    city: locCity || undefined,
+                  });
+                  setLocName("");
+                  setLocBranch("");
+                  setLocCode("");
+                  setLocCity("");
+                  setMsg("Location added.");
+                  await loadAll();
+                } catch (e: unknown) {
+                  setErr(e instanceof Error ? e.message : "Failed to add location");
+                }
+              }}
+              className="flex flex-wrap gap-2"
+            >
+              <input required value={locName} onChange={(e) => setLocName(e.target.value)} placeholder="Name" className="border rounded-lg px-2.5 py-1.5 text-xs flex-1" />
+              <input required value={locBranch} onChange={(e) => setLocBranch(e.target.value)} placeholder="Branch" className="border rounded-lg px-2.5 py-1.5 text-xs w-20" />
+              <input required value={locCode} onChange={(e) => setLocCode(e.target.value)} placeholder="Code" className="border rounded-lg px-2.5 py-1.5 text-xs w-20" />
+              <input value={locCity} onChange={(e) => setLocCity(e.target.value)} placeholder="City" className="border rounded-lg px-2.5 py-1.5 text-xs w-24" />
+              <button type="submit" className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">+ Add</button>
+            </form>
+            <div className="divide-y divide-slate-100 text-sm">
+              {locations.map((l) => (
+                <div key={l.id} className="py-2 flex justify-between">
+                  <div>
+                    <span className="font-bold">{l.name}</span>{" "}
+                    <span className="text-xs text-slate-500 font-mono">({l.branch_code}-{l.code})</span>
+                  </div>
+                  <span className="text-xs text-slate-500">{l.city ?? l.type}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+            <h2 className="font-bold text-slate-900">Bound Devices ({devices.length})</h2>
+            <div className="divide-y divide-slate-100 text-xs">
+              {devices.length === 0 ? (
+                <p className="text-slate-500 text-sm">No devices bound yet.</p>
+              ) : (
+                devices.map((d) => (
+                  <div key={d.id} className="py-2.5 flex justify-between items-center gap-2">
+                    <div>
+                      <div className="font-bold text-slate-800">{d.device_name || d.id} ({d.platform})</div>
+                      <div className="text-slate-500">Last seen: {new Date(d.last_seen_at).toLocaleString()}</div>
+                    </div>
+                    {d.revoked_at ? (
+                      <span className="px-2 py-0.5 rounded bg-red-100 text-red-700 font-bold">REVOKED</span>
+                    ) : (
+                      <button
+                        onClick={() => handleRevokeDevice(d.id)}
+                        className="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 font-bold flex items-center gap-1 hover:bg-red-100"
+                      >
+                        <ShieldAlert className="w-3.5 h-3.5" /> Revoke
+                      </button>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Invoices & Manual Payments */}
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-bold text-slate-900">GST Invoices & Payments</h2>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setErr("");
+                try {
+                  await api.createInvoice(uuid, {
+                    plan_code: invPlan,
+                    billing_cycle: "monthly",
+                    description: `Store Monthly Subscription (₹${invSubtotal})`,
+                    subtotal: Number(invSubtotal),
+                    tax_rate: 18,
+                    tax_type: "cgst_sgst",
+                    due_days: 7,
+                    issue_now: true,
+                  });
+                  setMsg("Invoice issued.");
+                  await loadAll();
+                } catch (e: unknown) {
+                  setErr(e instanceof Error ? e.message : "Invoice failed");
+                }
+              }}
+              className="flex flex-wrap gap-2 items-center"
+            >
+              <select value={invPlan} onChange={(e) => setInvPlan(e.target.value)} className="border rounded-lg px-2.5 py-1.5 text-xs">
+                <option value="store">Store (₹500 / godown)</option>
+              </select>
+              <input type="number" value={invSubtotal} onChange={(e) => setInvSubtotal(e.target.value)} className="w-24 border rounded-lg px-2.5 py-1.5 text-xs" />
+              <button type="submit" className="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">+ Issue Invoice</button>
+            </form>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="min-w-full text-xs">
+              <thead className="bg-slate-50 border-b uppercase text-slate-500">
+                <tr>
+                  <th className="px-3 py-2 text-left">Invoice #</th>
+                  <th className="px-3 py-2 text-left">Date</th>
+                  <th className="px-3 py-2 text-right">Total (₹)</th>
+                  <th className="px-3 py-2 text-left">Status</th>
+                  <th className="px-3 py-2 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {invoices.map((inv) => (
+                  <tr key={inv.invoice_id}>
+                    <td className="px-3 py-2 font-bold">{inv.invoice_number}</td>
+                    <td className="px-3 py-2 text-slate-500">{new Date(inv.invoice_date).toLocaleDateString()}</td>
+                    <td className="px-3 py-2 text-right font-bold">₹{inv.total}</td>
+                    <td className="px-3 py-2 uppercase font-bold">{inv.status}</td>
+                    <td className="px-3 py-2 text-right">
+                      {inv.status === "open" && (
+                        <button onClick={() => handleRecordPayment(inv)} className="px-2.5 py-1 rounded bg-emerald-600 text-white font-bold">
+                          Record UPI / Paid
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {payments.length > 0 && (
+            <div className="pt-2 border-t text-xs text-slate-600">
+              <strong>Recent Payments:</strong>{" "}
+              {payments.map((p) => `₹${p.amount} (${p.method ?? "manual"} • ${p.status})`).join(" | ")}
+            </div>
+          )}
+        </div>
+      </div>
+    </PlatformShell>
+  );
+}
+
+5. src/app/platform/page.tsx
+
+"use client";
+
+import React, { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { Plus, Search } from "lucide-react";
+import { hasPerm } from "@mr-store/permissions";
+import { PLATFORM_PERMS, type PlatformCompany } from "@mr-store/shared-types";
+import { PlatformShell } from "../../components/PlatformShell";
+import { usePlatformAuth } from "../../context/PlatformAuthContext";
+
+export default function PlatformCompaniesPage() {
+  const { api, actor } = usePlatformAuth();
+  const [companies, setCompanies] = useState<PlatformCompany[]>([]);
+  const [total, setTotal] = useState(0);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [planFilter, setPlanFilter] = useState("");
+  const [showCreate, setShowCreate] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [err, setErr] = useState("");
+
+  // Create Company Wizard state
+  const [name, setName] = useState("");
+  const [slug, setSlug] = useState("");
+  const [plan, setPlan] = useState<"store">("store");
+  const [trialDays, setTrialDays] = useState("30");
+  const [gstin, setGstin] = useState("");
+  const [ownerUsername, setOwnerUsername] = useState("");
+  const [ownerName, setOwnerName] = useState("");
+  const [ownerPhone, setOwnerPhone] = useState("");
+  const [ownerPass, setOwnerPass] = useState("");
+  const [locName, setLocName] = useState("Main Godown");
+  const [locBranch, setLocBranch] = useState("HQ");
+  const [locCode, setLocCode] = useState("1001");
+  const [locCity, setLocCity] = useState("");
+
+  const loadCompanies = useCallback(async () => {
+    if (!actor) return;
+    setErr("");
+    try {
+      const res = await api.listCompanies({
+        search: search || undefined,
+        status: statusFilter || undefined,
+        plan: planFilter || undefined,
+        limit: 50,
+        offset: 0,
+      });
+      setCompanies(res.items);
+      setTotal(res.total);
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : "Failed to load companies");
+    }
+  }, [actor, api, planFilter, search, statusFilter]);
+
+  useEffect(() => {
+    void loadCompanies();
+  }, [loadCompanies]);
+
+  const handleCreateCompany = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErr("");
+    setMsg("");
+    try {
+      const created = await api.createCompany({
+        name: name.trim(),
+        slug: slug.trim().toLowerCase(),
+        plan,
+        trial_days: Number(trialDays) || 30,
+        gstin: gstin.trim() || undefined,
+        contact_name: ownerName.trim(),
+        contact_phone: ownerPhone.trim(),
+        owner: {
+          username: ownerUsername.trim(),
+          full_name: ownerName.trim(),
+          phone: ownerPhone.trim(),
+          password: ownerPass,
+        },
+        default_location: {
+          name: locName.trim(),
+          branch_code: locBranch.trim().toUpperCase(),
+          code: locCode.trim().toUpperCase(),
+          type: "godown",
+          city: locCity.trim() || undefined,
+        },
+      });
+      setMsg(`Company "${created.name}" created! Owner "${ownerUsername}" can now log in at /login.`);
+      setShowCreate(false);
+      setName("");
+      setSlug("");
+      setOwnerUsername("");
+      setOwnerName("");
+      setOwnerPhone("");
+      setOwnerPass("");
+      await loadCompanies();
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : "Failed to create company");
+    }
+  };
+
+  return (
+    <PlatformShell>
+      <div className="space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-extrabold text-slate-900">Factories & Companies ({total})</h1>
+            <p className="text-sm text-slate-500">Onboard factories, manage trial/active status, godown limits, and devices</p>
+          </div>
+          {hasPerm(actor?.permissions, PLATFORM_PERMS.COMPANY_CREATE) && (
+            <button
+              onClick={() => setShowCreate(true)}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold"
+            >
+              <Plus className="w-4 h-4" /> Create Company
+            </button>
+          )}
+        </div>
+
+        {msg && <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold">{msg}</div>}
+        {err && <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-semibold">{err}</div>}
+
+        {/* Filters */}
+        <div className="bg-white p-4 rounded-2xl border border-slate-200 flex flex-wrap gap-3 items-center">
+          <div className="relative flex-1 min-w-[200px]">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search name or slug..."
+              className="w-full pl-9 pr-3 py-1.5 border border-slate-300 rounded-lg text-sm"
+            />
+          </div>
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="border border-slate-300 rounded-lg px-3 py-1.5 text-sm">
+            <option value="">All Statuses</option>
+            <option value="trial">Trial</option>
+            <option value="active">Active</option>
+            <option value="past_due">Past Due</option>
+            <option value="suspended">Suspended</option>
+            <option value="expired">Expired</option>
+            <option value="closed">Closed</option>
+          </select>
+          <select value={planFilter} onChange={(e) => setPlanFilter(e.target.value)} className="border border-slate-300 rounded-lg px-3 py-1.5 text-sm">
+            <option value="">All Plans</option>
+            <option value="store">Store (₹500/godown)</option>
+          </select>
+        </div>
+
+        {/* Companies Table */}
+        <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+          <table className="min-w-full text-sm">
+            <thead className="bg-slate-50 border-b text-xs uppercase text-slate-500">
+              <tr>
+                <th className="px-4 py-3 text-left">Company</th>
+                <th className="px-4 py-3 text-left">Plan</th>
+                <th className="px-4 py-3 text-left">Status</th>
+                <th className="px-4 py-3 text-right">Users / Locs</th>
+                <th className="px-4 py-3 text-left">Period End</th>
+                <th className="px-4 py-3 text-right">Manage</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {companies.map((c) => (
+                <tr key={c.company_uuid} className="hover:bg-slate-50">
+                  <td className="px-4 py-3">
+                    <div className="font-bold text-slate-900">{c.name}</div>
+                    <div className="text-xs text-slate-500 font-mono">{c.slug}</div>
+                  </td>
+                  <td className="px-4 py-3">
+                    <span className="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold text-xs uppercase">{c.plan}</span>
+                  </td>
+                  <td className="px-4 py-3">
+                    <span
+                      className={`px-2 py-0.5 rounded text-xs font-bold uppercase ${
+                        c.status === "active"
+                          ? "bg-emerald-100 text-emerald-700"
+                          : c.status === "trial"
+                            ? "bg-blue-100 text-blue-700"
+                            : "bg-red-100 text-red-700"
+                      }`}
+                    >
+                      {c.status}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-right text-slate-700">
+                    {c.user_count} users • {c.location_count} locs
+                  </td>
+                  <td className="px-4 py-3 text-xs text-slate-500">
+                    {c.current_period_end ? new Date(c.current_period_end).toLocaleDateString() : "—"}
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <Link
+                      href={`/platform/companies/${c.company_uuid}`}
+                      className="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800"
+                    >
+                      Open →
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Create Company Wizard Modal */}
+      {showCreate && (
+        <div className="fixed inset-0 bg-slate-950/60 flex items-center justify-center p-4 z-50 overflow-y-auto">
+          <form onSubmit={handleCreateCompany} className="bg-white rounded-2xl max-w-2xl w-full p-6 space-y-4 my-8">
+            <h2 className="text-xl font-extrabold text-slate-900">Create New Factory / Company</h2>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold text-slate-500 mb-1">Company Name</label>
+                <input
+                  required
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    if (!slug) {
+                      setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""));
+                    }
+                  }}
+                  placeholder="Yamuna Steels Pvt Ltd"
+                  className="w-full border rounded-lg px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-500 mb-1">Slug (unique)</label>
+                <input required value={slug} onChange={(e) => setSlug(e.target.value)} placeholder="yamuna-steels" className="w-full border rounded-lg px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-500 mb-1">Plan</label>
+                <select value={plan} onChange={(e) => setPlan(e.target.value as "store")} className="w-full border rounded-lg px-3 py-2 text-sm">
+                  <option value="store">Store (₹500/mo per godown • Unlimited users & items)</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-500 mb-1">Trial Days & GSTIN (optional)</label>
+                <div className="flex gap-2">
+                  <input type="number" value={trialDays} onChange={(e) => setTrialDays(e.target.value)} className="w-20 border rounded-lg px-2 py-2 text-sm" />
+                  <input value={gstin} onChange={(e) => setGstin(e.target.value)} placeholder="GSTIN" className="flex-1 border rounded-lg px-3 py-2 text-sm" />
+                </div>
+              </div>
+            </div>
+
+            <div className="border-t pt-3">
+              <div className="text-xs font-extrabold uppercase text-indigo-600 mb-2">Owner Account (Logs in at /login & Mobile)</div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input required value={ownerUsername} onChange={(e) => setOwnerUsername(e.target.value)} placeholder="Owner Username (e.g. yamuna_owner)" className="border rounded-lg px-3 py-2 text-sm" />
+                <input required value={ownerName} onChange={(e) => setOwnerName(e.target.value)} placeholder="Owner Full Name" className="border rounded-lg px-3 py-2 text-sm" />
+                <input required value={ownerPhone} onChange={(e) => setOwnerPhone(e.target.value)} placeholder="Owner Phone (+9198...)" className="border rounded-lg px-3 py-2 text-sm" />
+                <input required type="password" value={ownerPass} onChange={(e) => setOwnerPass(e.target.value)} placeholder="Owner Password (e.g. Owner@1234)" className="border rounded-lg px-3 py-2 text-sm" />
+              </div>
+            </div>
+
+            <div className="border-t pt-3">
+              <div className="text-xs font-extrabold uppercase text-indigo-600 mb-2">Default Godown / Location</div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <input required value={locName} onChange={(e) => setLocName(e.target.value)} placeholder="Store Name" className="col-span-2 border rounded-lg px-3 py-2 text-sm" />
+                <input required value={locBranch} onChange={(e) => setLocBranch(e.target.value)} placeholder="Branch (HQ)" className="border rounded-lg px-3 py-2 text-sm" />
+                <input required value={locCode} onChange={(e) => setLocCode(e.target.value)} placeholder="Code (1001)" className="border rounded-lg px-3 py-2 text-sm" />
+                <input value={locCity} onChange={(e) => setLocCity(e.target.value)} placeholder="City (optional)" className="col-span-2 border rounded-lg px-3 py-2 text-sm" />
+              </div>
+            </div>
+
+            <div className="flex gap-2 pt-3">
+              <button type="button" onClick={() => setShowCreate(false)} className="flex-1 py-2.5 rounded-xl border border-slate-300 font-bold text-sm">
+                Cancel
+              </button>
+              <button type="submit" className="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm">
+                Create Factory & Owner
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </PlatformShell>
+  );
+}
+
+6. src/app/team/page.tsx
+
+Since team/page.tsx is large, here is the complete updated src/app/team/page.tsx
+with the godown quantity stepper (billGodowns → location_quantity) and
+per-godown pricing display (₹500 × N godowns):
+
+"use client";
+
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { hasPerm } from "@mr-store/permissions";
+import {
+  PERMS,
+  type CompanyRole,
+  type CompanySettings,
+  type Employee,
+  type StoreLocation,
+} from "@mr-store/shared-types";
+import { AppShell } from "../../components/AppShell";
+import {
+  BulkSetupPanel,
+  type BulkTemplateColumn,
+} from "../../components/BulkSetupPanel";
+import { useWebAuth } from "../../context/WebAuthContext";
+
+const ALL_STORE_PERMS = Object.values(PERMS);
+
+type TeamTab = "employees" | "roles" | "locations" | "settings" | "billing";
+type EmployeeStatus = "active" | "inactive" | "all";
+type LocationStatus = "active" | "inactive" | "all";
+type EmployeeLocationScope = "all" | "primary" | "selected";
+type EmployeeGrant = { location_id: number; access_level: "view" | "manage" };
+
+export default function TeamPage() {
+  const { api, actor, storage, isOnline } = useWebAuth();
+
+  const [tab, setTab] = useState<TeamTab>("employees");
+
+  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [roles, setRoles] = useState<CompanyRole[]>([]);
+  const [locations, setLocations] = useState<StoreLocation[]>([]);
+  const [settings, setSettings] = useState<CompanySettings | null>(null);
+
+  const [msg, setMsg] = useState("");
+  const [err, setErr] = useState("");
+
+  // Employee list/search
+  const [employeeSearch, setEmployeeSearch] = useState("");
+  const [employeeStatus, setEmployeeStatus] =
+    useState<EmployeeStatus>("active");
+  const [employeeLoading, setEmployeeLoading] = useState(false);
+
+  // Employee create form
+  const [empUsername, setEmpUsername] = useState("");
+  const [empName, setEmpName] = useState("");
+  const [empPhone, setEmpPhone] = useState("");
+  const [empPass, setEmpPass] = useState("");
+  const [empRoleId, setEmpRoleId] = useState("");
+  const [empScope, setEmpScope] =
+    useState<EmployeeLocationScope>("primary");
+  const [empLocId, setEmpLocId] = useState("");
+  const [empGrants, setEmpGrants] = useState<EmployeeGrant[]>([]);
+  const [creatingEmployee, setCreatingEmployee] = useState(false);
+
+  // Employee edit form
+  const [editingEmployee, setEditingEmployee] = useState<Employee | null>(
+    null
+  );
+  const [editUsername, setEditUsername] = useState("");
+  const [editFullName, setEditFullName] = useState("");
+  const [editPhone, setEditPhone] = useState("");
+  const [editRoleId, setEditRoleId] = useState("");
+  const [editScope, setEditScope] =
+    useState<EmployeeLocationScope>("primary");
+  const [editLocId, setEditLocId] = useState("");
+  const [editGrants, setEditGrants] = useState<EmployeeGrant[]>([]);
+  const [savingEmployee, setSavingEmployee] = useState(false);
+
+  // Employee status action
+  const [updatingEmployeeId, setUpdatingEmployeeId] = useState<string | null>(
+    null
+  );
+
+  // Employee password reset
+  const [resettingEmployee, setResettingEmployee] = useState<Employee | null>(
+    null
+  );
+  const [resetPasswordVal, setResetPasswordVal] = useState("");
+  const [resetMustChange, setResetMustChange] = useState(true);
+  const [resettingPwd, setResettingPwd] = useState(false);
+
+  // Location create form
+  const [locName, setLocName] = useState("");
+  const [locBranch, setLocBranch] = useState("");
+  const [locCode, setLocCode] = useState("");
+  const [locType, setLocType] = useState<
+    "godown" | "factory" | "office" | "warehouse"
+  >("godown");
+  const [locAddress, setLocAddress] = useState("");
+  const [locCity, setLocCity] = useState("");
+  const [locState, setLocState] = useState("");
+  const [locPincode, setLocPincode] = useState("");
+
+  // Location filter + edit
+  const [locationStatus, setLocationStatus] =
+    useState<LocationStatus>("active");
+  const [editingLocation, setEditingLocation] =
+    useState<StoreLocation | null>(null);
+  const [editLocName, setEditLocName] = useState("");
+  const [editLocBranch, setEditLocBranch] = useState("");
+  const [editLocCode, setEditLocCode] = useState("");
+  const [editLocType, setEditLocType] = useState<
+    "godown" | "factory" | "office" | "warehouse"
+  >("godown");
+  const [editLocAddress, setEditLocAddress] = useState("");
+  const [editLocCity, setEditLocCity] = useState("");
+  const [editLocState, setEditLocState] = useState("");
+  const [editLocPincode, setEditLocPincode] = useState("");
+  const [savingLocation, setSavingLocation] = useState(false);
+  const [togglingLocationId, setTogglingLocationId] = useState<
+    number | null
+  >(null);
+
+  // Settings form
+  const [tz, setTz] = useState("Asia/Kolkata");
+  const [threshQty, setThreshQty] = useState("");
+  const [threshAmt, setThreshAmt] = useState("");
+
+  // Role edit
+  const [editingRole, setEditingRole] = useState<CompanyRole | null>(null);
+  const [rolePerms, setRolePerms] = useState<string[]>([]);
+
+  // Plan & Billing
+  const [billingOverview, setBillingOverview] = useState<Awaited<
+    ReturnType<typeof api.getStoreBillingOverview>
+  > | null>(null);
+  const [invoices, setInvoices] = useState<
+    Array<{
+      invoice_id: string;
+      invoice_number: string;
+      invoice_date: string;
+      total: number;
+      status: string;
+    }>
+  >([]);
+  const [billCycle, setBillCycle] = useState<"monthly" | "yearly">("monthly");
+  const [billGodowns, setBillGodowns] = useState<number>(1);
+  const [billCoupon, setBillCoupon] = useState("");
+  const [payingPlan, setPayingPlan] = useState<string | null>(null);
+
+  const perms = actor?.permissions;
+  const canUsers = hasPerm(perms, PERMS.STORE_USER_VIEW);
+  const canGodowns = hasPerm(perms, PERMS.STORE_GODOWN_VIEW);
+  const canSettings = hasPerm(perms, PERMS.STORE_SETTINGS_VIEW);
+
+  const visibleTabs = useMemo(() => {
+    const list: Array<readonly [TeamTab, string]> = [];
+    if (canUsers) {
+      list.push(["employees", "Employees"]);
+      list.push(["roles", "Roles & Permissions"]);
+    }
+    if (canGodowns) {
+      list.push(["locations", "Godowns / Locations"]);
+    }
+    if (canSettings) {
+      list.push(["settings", "Approval & Timezone Settings"]);
+      list.push(["billing", "Plan & Billing"]);
+    }
+    return list;
+  }, [canGodowns, canSettings, canUsers]);
+
+  useEffect(() => {
+    if (visibleTabs.length > 0 && !visibleTabs.some(([k]) => k === tab)) {
+      setTab(visibleTabs[0][0]);
+    }
+  }, [tab, visibleTabs]);
+
+  // --------------------------------------------------
+  // Load employees with search and status filters
+  // --------------------------------------------------
+
+  const loadEmployees = useCallback(async () => {
+    if (!actor || !isOnline) return;
+    if (!canUsers) {
+      setEmployees([]);
+      return;
+    }
+
+    setEmployeeLoading(true);
+
+    try {
+      const result = await api.listEmployees({
+        q: employeeSearch.trim() || undefined,
+        status: employeeStatus,
+      });
+
+      setEmployees(result);
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : "Failed to load employees");
+    } finally {
+      setEmployeeLoading(false);
+    }
+  }, [actor, api, canUsers, employeeSearch, employeeStatus, isOnline]);
+
+  useEffect(() => {
+    void loadEmployees();
+  }, [loadEmployees]);
+
+  // --------------------------------------------------
+  // Load roles, locations, settings and billing
+  // --------------------------------------------------
+
+  const loadAll = useCallback(async () => {
+    if (!actor) return;
+
+    setErr("");
+
+    if (!isOnline) {
+      try {
+        const locs = await storage.getLocations();
+        setLocations(locs);
+      } catch {
+        // ignore cache read failure
+      }
+      return;
+    }
+
+    try {
+      const [rlsRes, locsRes, stRes, boRes, invRes] = await Promise.allSettled([
+        canUsers ? api.listRoles() : Promise.resolve([]),
+        canGodowns ? api.listLocations("all") : api.myLocations(),
+        canSettings ? api.getSettings() : Promise.resolve(null),
+        canSettings ? api.getStoreBillingOverview() : Promise.resolve(null),
+        canSettings ? api.listStoreInvoices() : Promise.resolve(null),
+      ]);
+
+      if (rlsRes.status === "fulfilled") setRoles(rlsRes.value);
+      if (locsRes.status === "fulfilled") setLocations(locsRes.value);
+
+      if (stRes.status === "fulfilled" && stRes.value) {
+        const st = stRes.value;
+        setSettings(st);
+        setTz(st.timezone);
+
+        setThreshQty(
+          st.approval_threshold_qty != null
+            ? String(st.approval_threshold_qty)
+            : ""
+        );
+
+        setThreshAmt(
+          st.approval_threshold_amount != null
+            ? String(st.approval_threshold_amount)
+            : ""
+        );
+      }
+
+      if (boRes.status === "fulfilled" && boRes.value) {
+        const bo = boRes.value;
+        setBillingOverview(bo);
+        const minAllowed = Math.max(1, bo.usage.locations || 1);
+        const currentPurchased =
+          bo.limits.PurchasedLocations ??
+          (bo.limits.MaxLocations > 0 ? bo.limits.MaxLocations : minAllowed);
+        setBillGodowns(Math.max(minAllowed, currentPurchased));
+      }
+      if (invRes.status === "fulfilled" && invRes.value) {
+        setInvoices(invRes.value.items);
+      }
+
+      const failed = [rlsRes, locsRes, stRes].find(
+        (r): r is PromiseRejectedResult => r.status === "rejected"
+      );
+      if (failed) {
+        setErr(
+          failed.reason instanceof Error
+            ? failed.reason.message
+            : "Failed to load team data"
+        );
+      }
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : "Failed to load team data");
+    }
+  }, [actor, api, canGodowns, canSettings, canUsers, isOnline, storage]);
+
+  useEffect(() => {
+    void loadAll();
+  }, [loadAll]);
+
+  // --------------------------------------------------
+  // Derived helpers (active godowns + branch groups)
+  // --------------------------------------------------
+
+  const activeLocations = locations.filter((l) => l.active);
+
+  const branchGroups = activeLocations.reduce<
+    Record<string, StoreLocation[]>
+  >((acc, l) => {
+    const b = (l.branch_code || "DEFAULT").toUpperCase();
+    acc[b] = acc[b] ? [...acc[b], l] : [l];
+    return acc;
+  }, {});
+
+  const displayedLocations =
+    locationStatus === "all"
+      ? locations
+      : locationStatus === "active"
+        ? locations.filter((l) => l.active)
+        : locations.filter((l) => !l.active);
+
+  const toggleGrantLocation = (
+    setList: React.Dispatch<React.SetStateAction<EmployeeGrant[]>>,
+    locId: number
+  ) => {
+    setList((prev) =>
+      prev.some((g) => g.location_id === locId)
+        ? prev.filter((g) => g.location_id !== locId)
+        : [...prev, { location_id: locId, access_level: "manage" }]
+    );
+  };
+
+  const setGrantAccessLevel = (
+    setList: React.Dispatch<React.SetStateAction<EmployeeGrant[]>>,
+    locId: number,
+    level: "view" | "manage"
+  ) => {
+    setList((prev) =>
+      prev.map((g) =>
+        g.location_id === locId ? { ...g, access_level: level } : g
+      )
+    );
+  };
+
+  const selectWholeBranch = (
+    setList: React.Dispatch<React.SetStateAction<EmployeeGrant[]>>,
+    branchCode: string,
+    level: "view" | "manage" = "manage"
+  ) => {
+    const ids = (branchGroups[branchCode] ?? []).map((l) => l.id);
+    setList((prev) => {
+      const existing = new Map(prev.map((g) => [g.location_id, g]));
+      for (const id of ids) {
+        existing.set(id, { location_id: id, access_level: level });
+      }
+      return Array.from(existing.values());
+    });
+  };
+
+  // --------------------------------------------------
+  // Dynamic bulk columns & reference sheet
+  // --------------------------------------------------
+
+  const assignableRoleNames = roles
+    .filter((r) => r.role_name !== "owner")
+    .map((r) => r.role_name);
+
+  const firstGodownName = activeLocations[0]?.name ?? "Main Godown";
+
+  const locationBulkColumns: BulkTemplateColumn[] = [
+    {
+      key: "name",
+      required: true,
+      example: "Secondary Godown",
+      notes: "2-255 chars, unique",
+    },
+    {
+      key: "branch_code",
+      required: true,
+      example: "HQ",
+      notes: "2-30 uppercase A-Z, 0-9, -, _",
+    },
+    {
+      key: "code",
+      required: true,
+      example: "1002",
+      notes: "1-30 uppercase A-Z, 0-9, -, _",
+    },
+    {
+      key: "type",
+      example: "godown",
+      enumValues: ["godown", "factory", "office", "warehouse"],
+      notes: "Defaults to godown if blank",
+    },
+    { key: "address", example: "Plot 12 Industrial Area" },
+    { key: "city", example: "Yamunanagar" },
+    { key: "state", example: "Haryana" },
+    { key: "pincode", example: "135001" },
+  ];
+
+  const employeeBulkColumns: BulkTemplateColumn[] = [
+    {
+      key: "username",
+      required: true,
+      example: "ramesh_sk",
+      notes: "3-100 chars, unique",
+    },
+    { key: "full_name", required: true, example: "Ramesh Kumar" },
+    {
+      key: "phone",
+      required: true,
+      example: "+919876543210",
+      notes: "10-digit India mobile or +91...",
+    },
+    {
+      key: "password",
+      required: true,
+      example: "Store@1234",
+      notes: "Min 8 chars, user changes on next login",
+    },
+    {
+      key: "role_name",
+      required: true,
+      example: assignableRoleNames[0] ?? "storekeeper",
+      enumValues:
+        assignableRoleNames.length > 0
+          ? assignableRoleNames
+          : ["admin", "supervisor", "purchase_manager", "storekeeper"],
+    },
+    {
+      key: "location_access_scope",
+      required: true,
+      example: "primary",
+      enumValues: ["primary", "selected", "branch", "all"],
+      notes:
+        "'primary' (1 godown), 'selected' (multiple via |), 'branch' (branch code), or 'all'",
+    },
+    {
+      key: "godown",
+      example: firstGodownName,
+      enumValues: activeLocations.map(
+        (l) => `${l.name} (${l.branch_code}-${l.code})`
+      ),
+      notes:
+        "Use Godown Name/Code; for multiple use | (e.g. Main Godown|fdsg); for branch use BRANCH:HQ",
+    },
+  ];
+
+  const employeeReferenceSheet: string[][] = [
+    [
+      "Valid Roles (role_name)",
+      "Valid Scope",
+      "Godown Name",
+      "Godown Code",
+    ],
+    ...Array.from(
+      {
+        length: Math.max(
+          assignableRoleNames.length,
+          activeLocations.length,
+          4
+        ),
+      },
+      (_, i) => [
+        assignableRoleNames[i] ?? "",
+        ["primary", "selected", "branch", "all"][i] ?? "",
+        activeLocations[i]?.name ?? "",
+        activeLocations[i]
+          ? `${activeLocations[i].branch_code}-${activeLocations[i].code}`
+          : "",
+      ]
+    ),
+  ];
+
+  // --------------------------------------------------
+  // Create employee
+  // --------------------------------------------------
+
+  const handleCreateEmployee = async (
+    e: React.FormEvent<HTMLFormElement>
+  ) => {
+    e.preventDefault();
+    setMsg("");
+    if (!isOnline) {
+      setErr("This action requires an internet connection.");
+      return;
+    }
+
+    if (empScope === "selected" && empGrants.length === 0) {
+      setErr("Select at least one godown for 'Multiple / Branch Godowns'.");
+      return;
+    }
+
+    setErr("");
+    setCreatingEmployee(true);
+
+    try {
+      await api.createEmployee({
+        username: empUsername.trim(),
+        full_name: empName.trim(),
+        phone: empPhone.trim(),
+        password: empPass,
+        role_id: empRoleId,
+        location_access_scope: empScope,
+        primary_location_id:
+          empScope === "primary" ? Number(empLocId) : undefined,
+        location_grants:
+          empScope === "selected" ? empGrants : undefined,
+      } as Parameters<typeof api.createEmployee>[0]);
+
+      setEmpUsername("");
+      setEmpName("");
+      setEmpPhone("");
+      setEmpPass("");
+      setEmpRoleId("");
+      setEmpScope("primary");
+      setEmpLocId("");
+      setEmpGrants([]);
+
+      setMsg("Employee added successfully.");
+
+      await loadEmployees();
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : "Failed to create employee");
+    } finally {
+      setCreatingEmployee(false);
+    }
+  };
+
+  // --------------------------------------------------
+  // Open employee edit form
+  // --------------------------------------------------
+
+  const openEmployeeEdit = (employee: Employee) => {
+    setEditingEmployee(employee);
+    setEditUsername(employee.username);
+    setEditFullName(employee.full_name);
+    setEditPhone(employee.phone ?? "");
+    setEditRoleId(employee.role_id);
+
+    const scope = employee.location_access_scope as
+      | "all"
+      | "primary"
+      | "selected"
+      | undefined;
+    setEditScope(
+      scope === "all" ? "all" : scope === "selected" ? "selected" : "primary"
+    );
+    setEditLocId(
+      employee.primary_location_id != null
+        ? String(employee.primary_location_id)
+        : ""
+    );
+    setEditGrants(
+      (employee as Employee & { location_grants?: EmployeeGrant[] })
+        .location_grants ?? []
+    );
+
+    setErr("");
+    setMsg("");
+  };
+
+  // --------------------------------------------------
+  // Update employee
+  // --------------------------------------------------
+
+  const handleUpdateEmployee = async (
+    e: React.FormEvent<HTMLFormElement>
+  ) => {
+    e.preventDefault();
+
+    if (!editingEmployee) return;
+    setMsg("");
+    if (!isOnline) {
+      setErr("This action requires an internet connection.");
+      return;
+    }
+
+    if (editScope === "selected" && editGrants.length === 0) {
+      setErr("Select at least one godown for 'Multiple / Branch Godowns'.");
+      return;
+    }
+
+    setErr("");
+    setSavingEmployee(true);
+
+    try {
+      await api.updateEmployee(editingEmployee.user_id, {
+        ...(editUsername.trim() !== editingEmployee.username
+          ? { username: editUsername.trim() }
+          : {}),
+        ...(editFullName.trim() !== editingEmployee.full_name
+          ? { full_name: editFullName.trim() }
+          : {}),
+        ...(editPhone.trim() !== "" &&
+        editPhone.trim() !== (editingEmployee.phone ?? "")
+          ? { phone: editPhone.trim() }
+          : {}),
+        role_id: editRoleId,
+        location_access_scope: editScope,
+        ...(editScope === "primary"
+          ? { primary_location_id: Number(editLocId) }
+          : {}),
+        ...(editScope === "selected"
+          ? { location_grants: editGrants }
+          : {}),
+      } as Parameters<typeof api.updateEmployee>[1]);
+
+      setEditingEmployee(null);
+
+      setMsg("Employee details updated successfully.");
+
+      await loadEmployees();
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : "Failed to update employee");
+    } finally {
+      setSavingEmployee(false);
+    }
+  };
+
+  // --------------------------------------------------
+  // Activate / deactivate employee
+  // --------------------------------------------------
+
+  const handleEmployeeStatus = async (employee: Employee) => {
+    if (!isOnline) {
+      setMsg("");
+      setErr("This action requires an internet connection.");
+      return;
+    }
+
+    if (employee.role_name === "owner") {
+      setErr("The owner account cannot be deactivated or modified here.");
+      return;
+    }
+
+    const nextStatus = !employee.is_active;
+
+    const action = nextStatus ? "activate" : "deactivate";
+
+    const confirmed = window.confirm(
+      `Are you sure you want to ${action} ${employee.full_name}?`
+    );
+
+    if (!confirmed) return;
+
+    setErr("");
+    setMsg("");
+    setUpdatingEmployeeId(employee.user_id);
+
+    try {
+      await api.updateEmployee(employee.user_id, {
+        is_active: nextStatus,
+      });
+
+      setMsg(
+        nextStatus
+          ? "Employee activated successfully."
+          : "Employee deactivated successfully."
+      );
+
+      await loadEmployees();
+    } catch (e: unknown) {
+      setErr(
+        e instanceof Error ? e.message : `Failed to ${action} employee`
+      );
+    } finally {
+      setUpdatingEmployeeId(null);
+    }
+  };
+
+  // --------------------------------------------------
+  // Reset employee password
+  // --------------------------------------------------
+
+  const handleResetEmployeePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!resettingEmployee) return;
+    setMsg("");
+    if (!isOnline) {
+      setErr("This action requires an internet connection.");
+      return;
+    }
+    setErr("");
+    setResettingPwd(true);
+    try {
+      await api.resetEmployeePassword(resettingEmployee.user_id, {
+        new_password: resetPasswordVal,
+        must_change_password: resetMustChange,
+      });
+      setMsg(
+        `Password reset for ${resettingEmployee.full_name} (${resettingEmployee.username}).`
+      );
+      setResettingEmployee(null);
+      setResetPasswordVal("");
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : "Failed to reset password");
+    } finally {
+      setResettingPwd(false);
+    }
+  };
+
+  // --------------------------------------------------
+  // Create location
+  // --------------------------------------------------
+
+  const handleCreateLocation = async (
+    e: React.FormEvent<HTMLFormElement>
+  ) => {
+    e.preventDefault();
+    setMsg("");
+    if (!isOnline) {
+      setErr("This action requires an internet connection.");
+      return;
+    }
+    setErr("");
+
+    try {
+      await api.createLocation({
+        name: locName,
+        branch_code: locBranch,
+        code: locCode,
+        type: locType,
+        address: locAddress.trim() || undefined,
+        city: locCity.trim() || undefined,
+        state: locState.trim() || undefined,
+        pincode: locPincode.trim() || undefined,
+      });
+
+      setLocName("");
+      setLocBranch("");
+      setLocCode("");
+      setLocType("godown");
+      setLocAddress("");
+      setLocCity("");
+      setLocState("");
+      setLocPincode("");
+
+      setMsg("Location created successfully.");
+      await loadAll();
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : "Failed to create location");
+    }
+  };
+
+  // --------------------------------------------------
+  // Location edit / toggle
+  // --------------------------------------------------
+
+  const openLocationEdit = (location: StoreLocation) => {
+    setEditingLocation(location);
+    setEditLocName(location.name);
+    setEditLocBranch(location.branch_code ?? "");
+    setEditLocCode(location.code ?? "");
+    setEditLocType(
+      (location.type as "godown" | "factory" | "office" | "warehouse") ??
+        "godown"
+    );
+    setEditLocAddress(location.address ?? "");
+    setEditLocCity(location.city ?? "");
+    setEditLocState(location.state ?? "");
+    setEditLocPincode(location.pincode ?? "");
+    setErr("");
+    setMsg("");
+  };
+
+  const handleUpdateLocation = async (
+    e: React.FormEvent<HTMLFormElement>
+  ) => {
+    e.preventDefault();
+    if (!editingLocation) return;
+    setMsg("");
+    if (!isOnline) {
+      setErr("This action requires an internet connection.");
+      return;
+    }
+    setErr("");
+    setSavingLocation(true);
+    try {
+      await api.updateLocation(editingLocation.id, {
+        name: editLocName,
+        branch_code: editLocBranch,
+        code: editLocCode,
+        type: editLocType,
+        address: editLocAddress.trim() || undefined,
+        city: editLocCity.trim() || undefined,
+        state: editLocState.trim() || undefined,
+        pincode: editLocPincode.trim() || undefined,
+      });
+      setEditingLocation(null);
+      setMsg("Location updated successfully.");
+      await loadAll();
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : "Failed to update location");
+    } finally {
+      setSavingLocation(false);
+    }
+  };
+
+  const handleToggleLocationActive = async (location: StoreLocation) => {
+    if (!isOnline) {
+      setMsg("");
+      setErr("This action requires an internet connection.");
+      return;
+    }
+    const action = location.active ? "deactivate" : "activate";
+    if (
+      !window.confirm(
+        `Are you sure you want to ${action} "${location.name}"?`
+      )
+    ) {
+      return;
+    }
+    setErr("");
+    setMsg("");
+    setTogglingLocationId(location.id);
+    try {
+      await api.updateLocation(location.id, { active: !location.active });
+      setMsg(`Location ${action}d successfully.`);
+      await loadAll();
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : `Failed to ${action} location`);
+    } finally {
+      setTogglingLocationId(null);
+    }
+  };
+
+  // --------------------------------------------------
+  // Update role permissions
+  // --------------------------------------------------
+
+  const handleSaveRolePermissions = async () => {
+    if (!editingRole) return;
+    setMsg("");
+    if (!isOnline) {
+      setErr("This action requires an internet connection.");
+      return;
+    }
+    setErr("");
+
+    try {
+      await api.updateRolePermissions(editingRole.role_id, rolePerms);
+
+      setMsg("Role permissions updated successfully.");
+
+      await loadAll();
+    } catch (e: unknown) {
+      setErr(
+        e instanceof Error
+          ? e.message
+          : "Failed to update role permissions"
+      );
+    }
+  };
+
+  // --------------------------------------------------
+  // Update company settings
+  // --------------------------------------------------
+
+  const handleUpdateSettings = async (
+    e: React.FormEvent<HTMLFormElement>
+  ) => {
+    e.preventDefault();
+    setMsg("");
+    if (!isOnline) {
+      setErr("This action requires an internet connection.");
+      return;
+    }
+    setErr("");
+
+    try {
+      await api.updateSettings({
+        timezone: tz,
+        approval_threshold_qty: threshQty ? Number(threshQty) : undefined,
+        approval_threshold_amount: threshAmt
+          ? Number(threshAmt)
+          : undefined,
+        clear_threshold_qty: threshQty === "",
+        clear_threshold_amount: threshAmt === "",
+      });
+
+      setMsg("Settings updated successfully.");
+
+      await loadAll();
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : "Failed to update settings");
+    }
+  };
+
+  // --------------------------------------------------
+  // Razorpay Checkout (Per-Godown Location Pricing)
+  // --------------------------------------------------
+
+  const loadRazorpayScript = () =>
+    new Promise<boolean>((resolve) => {
+      if (
+        typeof window !== "undefined" &&
+        (window as unknown as { Razorpay?: unknown }).Razorpay
+      ) {
+        resolve(true);
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
+      document.body.appendChild(script);
+    });
+
+  const handlePayPlan = async (planCode: string, locationQuantity: number) => {
+    setMsg("");
+    if (!isOnline) {
+      setErr("This action requires an internet connection.");
+      return;
+    }
+    setErr("");
+    setPayingPlan(planCode);
+    try {
+      const order = await api.createStoreCheckout({
+        plan_code: planCode,
+        billing_cycle: billCycle,
+        location_quantity: locationQuantity,
+        coupon_code: billCoupon.trim() || undefined,
+      });
+
+      if (order.free_activation) {
+        setMsg(
+          `Subscription activated for ${locationQuantity} godown(s)!`
+        );
+        await loadAll();
+        return;
+      }
+
+      const loaded = await loadRazorpayScript();
+      if (!loaded) {
+        setErr("Failed to load Razorpay Checkout script.");
+        return;
+      }
+
+      const RazorpayCtor = (
+        window as unknown as {
+          Razorpay: new (opts: Record<string, unknown>) => {
+            open: () => void;
+          };
+        }
+      ).Razorpay;
+
+      const rzp = new RazorpayCtor({
+        key: order.key_id,
+        amount: order.amount_paise,
+        currency: order.currency,
+        name: "MR Store Manager",
+        description: `${planCode.toUpperCase()} • ${locationQuantity} godown(s) (${billCycle}) • Invoice ${order.invoice_number}`,
+        order_id: order.order_id,
+        handler: async (resp: {
+          razorpay_order_id: string;
+          razorpay_payment_id: string;
+          razorpay_signature: string;
+        }) => {
+          try {
+            await api.verifyStoreRazorpay(resp);
+            setMsg(
+              `Payment succeeded! Subscription active for ${locationQuantity} godown(s).`
+            );
+            await loadAll();
+          } catch (e: unknown) {
+            setErr(
+              e instanceof Error ? e.message : "Payment verification failed"
+            );
+          }
+        },
+        theme: { color: "#2563eb" },
+      });
+      rzp.open();
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : "Checkout failed");
+    } finally {
+      setPayingPlan(null);
+    }
+  };
+
+  if (actor && visibleTabs.length === 0) {
+    return (
+      <AppShell>
+        <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm font-semibold text-slate-600">
+          You do not have permission to view team, godown, or company settings.
+        </div>
+      </AppShell>
+    );
+  }
+
+  return (
+    <AppShell>
+      <div className="space-y-5">
+        <div>
+          <h1 className="text-2xl font-extrabold text-slate-900">
+            Team, Roles, Godowns & Settings
+          </h1>
+
+          <p className="text-sm text-slate-500 mt-1">
+            Manage employees, access permissions, godowns and company settings.
+          </p>
+        </div>
+
+        {!isOnline && (
+          <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-semibold">
+            You are offline — managing employees, roles, godowns, settings, and Razorpay billing requires an internet connection.
+          </div>
+        )}
+
+        {msg && (
+          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold">
+            {msg}
+          </div>
+        )}
+
+        {err && (
+          <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-semibold">
+            {err}
+          </div>
+        )}
+
+        {/* Tabs */}
+
+        <div className="flex flex-wrap gap-2">
+          {visibleTabs.map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setTab(key)}
+              className={`px-4 py-2 rounded-xl text-sm font-bold ${
+                tab === key
+                  ? "bg-slate-900 text-white"
+                  : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {/* ================================================== */}
+        {/* EMPLOYEES */}
+        {/* ================================================== */}
+
+        {tab === "employees" && canUsers && (
+          <div className="space-y-4">
+            {hasPerm(perms, PERMS.STORE_USER_MANAGE) && (
+              <form
+                onSubmit={handleCreateEmployee}
+                className="bg-white p-4 rounded-2xl border border-slate-200 space-y-3"
+              >
+                <div>
+                  <h2 className="font-bold text-slate-900">Add Employee</h2>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Create a new employee account and assign access.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-end gap-3">
+                  <input
+                    required
+                    value={empUsername}
+                    onChange={(e) => setEmpUsername(e.target.value)}
+                    placeholder="Username"
+                    className="border rounded-lg px-3 py-2 text-sm w-36"
+                  />
+
+                  <input
+                    required
+                    value={empName}
+                    onChange={(e) => setEmpName(e.target.value)}
+                    placeholder="Full Name"
+                    className="border rounded-lg px-3 py-2 text-sm w-40"
+                  />
+
+                  <input
+                    required
+                    value={empPhone}
+                    onChange={(e) => setEmpPhone(e.target.value)}
+                    placeholder="+9198..."
+                    className="border rounded-lg px-3 py-2 text-sm w-36"
+                  />
+
+                  <input
+                    required
+                    type="password"
+                    value={empPass}
+                    onChange={(e) => setEmpPass(e.target.value)}
+                    placeholder="Password"
+                    className="border rounded-lg px-3 py-2 text-sm w-36"
+                  />
+
+                  <select
+                    required
+                    value={empRoleId}
+                    onChange={(e) => setEmpRoleId(e.target.value)}
+                    className="border rounded-lg px-3 py-2 text-sm"
+                  >
+                    <option value="">Select Role...</option>
+
+                    {roles
+                      .filter((r) => r.role_name !== "owner")
+                      .map((r) => (
+                        <option key={r.role_id} value={r.role_id}>
+                          {r.role_name}
+                        </option>
+                      ))}
+                  </select>
+
+                  <select
+                    value={empScope}
+                    onChange={(e) => {
+                      const next = e.target
+                        .value as EmployeeLocationScope;
+                      setEmpScope(next);
+                      if (next === "all") {
+                        setEmpLocId("");
+                        setEmpGrants([]);
+                      }
+                    }}
+                    className="border rounded-lg px-3 py-2 text-sm"
+                  >
+                    <option value="primary">
+                      Primary Godown (1 Godown)
+                    </option>
+                    <option value="selected">
+                      Multiple / Branch Godowns
+                    </option>
+                    <option value="all">All Godowns (Company-Wide)</option>
+                  </select>
+
+                  {empScope === "primary" && (
+                    <select
+                      required
+                      value={empLocId}
+                      onChange={(e) => setEmpLocId(e.target.value)}
+                      className="border rounded-lg px-3 py-2 text-sm"
+                    >
+                      <option value="">Select Godown...</option>
+
+                      {activeLocations.map((location) => (
+                        <option key={location.id} value={location.id}>
+                          {location.name}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={creatingEmployee}
+                    className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-bold disabled:opacity-50"
+                  >
+                    {creatingEmployee ? "Adding..." : "+ Add Employee"}
+                  </button>
+                </div>
+
+                {empScope === "selected" && (
+                  <div className="mt-2 p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+                    <div className="flex flex-wrap gap-2">
+                      {Object.keys(branchGroups).length === 0 && (
+                        <span className="text-xs text-slate-500">
+                          No active godowns available.
+                        </span>
+                      )}
+                      {Object.entries(branchGroups).map(
+                        ([branchCode, branchLocs]) => (
+                          <button
+                            key={branchCode}
+                            type="button"
+                            onClick={() =>
+                              selectWholeBranch(setEmpGrants, branchCode)
+                            }
+                            className="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold hover:bg-blue-100"
+                          >
+                            Select Branch {branchCode} (
+                            {branchLocs.length})
+                          </button>
+                        )
+                      )}
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-64 overflow-y-auto">
+                      {activeLocations.map((loc) => {
+                        const grant = empGrants.find(
+                          (g) => g.location_id === loc.id
+                        );
+                        return (
+                          <label
+                            key={loc.id}
+                            className="flex items-center gap-2 p-1.5 rounded bg-white border border-slate-200"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={!!grant}
+                              onChange={() =>
+                                toggleGrantLocation(setEmpGrants, loc.id)
+                              }
+                            />
+                            <span className="text-xs flex-1">
+                              {loc.name}{" "}
+                              <span className="text-slate-400 font-mono">
+                                ({loc.branch_code}-{loc.code})
+                              </span>
+                            </span>
+                            {grant && (
+                              <select
+                                value={grant.access_level}
+                                onChange={(e) =>
+                                  setGrantAccessLevel(
+                                    setEmpGrants,
+                                    loc.id,
+                                    e.target.value as "view" | "manage"
+                                  )
+                                }
+                                className="text-xs border rounded px-1 py-0.5"
+                              >
+                                <option value="manage">Manage</option>
+                                <option value="view">View</option>
+                              </select>
+                            )}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </form>
+            )}
+
+            {hasPerm(perms, PERMS.STORE_USER_MANAGE) && (
+              <BulkSetupPanel
+                title="Bulk Add Employees"
+                description="Download Excel/CSV template, paste rows or upload file. Checks role permissions and sends errors/results to Notifications."
+                fileNamePrefix="mr-store-employees"
+                columns={employeeBulkColumns}
+                extraReferenceRows={employeeReferenceSheet}
+                onSubmitCsv={(csv) => api.bulkImportEmployees(csv)}
+                onPollJob={(id) => api.getBulkSetupJob(id)}
+                onCompleted={loadEmployees}
+              />
+            )}
+
+            <div className="bg-white p-4 rounded-2xl border border-slate-200 space-y-3">
+              <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div>
+                  <h2 className="font-bold text-slate-900">
+                    Employee Directory
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Search employees and manage their account status.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {(
+                    [
+                      ["active", "Active"],
+                      ["inactive", "Inactive"],
+                      ["all", "All Employees"],
+                    ] as const
+                  ).map(([value, label]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => setEmployeeStatus(value)}
+                      className={`px-3 py-2 rounded-lg text-xs font-bold ${
+                        employeeStatus === value
+                          ? "bg-slate-900 text-white"
+                          : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  value={employeeSearch}
+                  onChange={(e) => setEmployeeSearch(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      void loadEmployees();
+                    }
+                  }}
+                  placeholder="Search by name, username or phone..."
+                  className="flex-1 border border-slate-200 rounded-lg px-3 py-2 text-sm"
+                />
+
+                <button
+                  type="button"
+                  onClick={() => void loadEmployees()}
+                  disabled={employeeLoading}
+                  className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-bold disabled:opacity-50"
+                >
+                  {employeeLoading ? "Searching..." : "Search"}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setEmployeeSearch("")}
+                  className="px-4 py-2 rounded-lg border border-slate-200 text-slate-700 text-sm font-bold"
+                >
+                  Clear
+                </button>
+              </div>
+            </div>
+
+            {editingEmployee && (
+              <form
+                onSubmit={handleUpdateEmployee}
+                className="bg-blue-50 border border-blue-200 p-4 rounded-2xl space-y-3"
+              >
+                <div className="flex justify-between items-start gap-3">
+                  <div>
+                    <h3 className="font-bold text-slate-900">
+                      Edit Employee
+                    </h3>
+                    <p className="text-sm text-slate-600">
+                      {editingEmployee.full_name} ({editingEmployee.username})
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setEditingEmployee(null)}
+                    className="text-sm font-bold text-slate-500 hover:text-slate-900"
+                  >
+                    Cancel
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-end gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">
+                      Full Name
+                    </label>
+                    <input
+                      required
+                      value={editFullName}
+                      onChange={(e) => setEditFullName(e.target.value)}
+                      className="border rounded-lg px-3 py-2 text-sm bg-white w-44"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">
+                      Username
+                    </label>
+                    <input
+                      required
+                      minLength={3}
+                      value={editUsername}
+                      onChange={(e) => setEditUsername(e.target.value)}
+                      className="border rounded-lg px-3 py-2 text-sm bg-white w-36"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">
+                      Phone
+                    </label>
+                    <input
+                      value={editPhone}
+                      onChange={(e) => setEditPhone(e.target.value)}
+                      placeholder="+9198..."
+                      className="border rounded-lg px-3 py-2 text-sm bg-white w-36"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">
+                      Role
+                    </label>
+
+                    <select
+                      required
+                      value={editRoleId}
+                      onChange={(e) => setEditRoleId(e.target.value)}
+                      className="border rounded-lg px-3 py-2 text-sm bg-white"
+                    >
+                      <option value="">Select Role...</option>
+
+                      {roles
+                        .filter((r) => r.role_name !== "owner")
+                        .map((r) => (
+                          <option key={r.role_id} value={r.role_id}>
+                            {r.role_name}
+                          </option>
+                        ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">
+                      Godown Access
+                    </label>
+
+                    <select
+                      value={editScope}
+                      onChange={(e) => {
+                        const next = e.target
+                          .value as EmployeeLocationScope;
+                        setEditScope(next);
+                        if (next === "all") {
+                          setEditLocId("");
+                          setEditGrants([]);
+                        }
+                      }}
+                      className="border rounded-lg px-3 py-2 text-sm bg-white"
+                    >
+                      <option value="primary">
+                        Primary Godown (1 Godown)
+                      </option>
+                      <option value="selected">
+                        Multiple / Branch Godowns
+                      </option>
+                      <option value="all">All Godowns (Company-Wide)</option>
+                    </select>
+                  </div>
+
+                  {editScope === "primary" && (
+                    <div>
+                      <label className="block text-xs font-bold text-slate-600 mb-1">
+                        Primary Godown
+                      </label>
+
+                      <select
+                        required
+                        value={editLocId}
+                        onChange={(e) => setEditLocId(e.target.value)}
+                        className="border rounded-lg px-3 py-2 text-sm bg-white"
+                      >
+                        <option value="">Select Godown...</option>
+
+                        {activeLocations.map((location) => (
+                          <option key={location.id} value={location.id}>
+                            {location.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={savingEmployee}
+                    className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-bold disabled:opacity-50"
+                  >
+                    {savingEmployee ? "Saving..." : "Save Changes"}
+                  </button>
+                </div>
+
+                {editScope === "selected" && (
+                  <div className="p-3 bg-white border border-slate-200 rounded-xl space-y-3">
+                    <div className="flex flex-wrap gap-2">
+                      {Object.keys(branchGroups).length === 0 && (
+                        <span className="text-xs text-slate-500">
+                          No active godowns available.
+                        </span>
+                      )}
+                      {Object.entries(branchGroups).map(
+                        ([branchCode, branchLocs]) => (
+                          <button
+                            key={branchCode}
+                            type="button"
+                            onClick={() =>
+                              selectWholeBranch(setEditGrants, branchCode)
+                            }
+                            className="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold hover:bg-blue-100"
+                          >
+                            Select Branch {branchCode} (
+                            {branchLocs.length})
+                          </button>
+                        )
+                      )}
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-64 overflow-y-auto">
+                      {activeLocations.map((loc) => {
+                        const grant = editGrants.find(
+                          (g) => g.location_id === loc.id
+                        );
+                        return (
+                          <label
+                            key={loc.id}
+                            className="flex items-center gap-2 p-1.5 rounded bg-white border border-slate-200"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={!!grant}
+                              onChange={() =>
+                                toggleGrantLocation(setEditGrants, loc.id)
+                              }
+                            />
+                            <span className="text-xs flex-1">
+                              {loc.name}{" "}
+                              <span className="text-slate-400 font-mono">
+                                ({loc.branch_code}-{loc.code})
+                              </span>
+                            </span>
+                            {grant && (
+                              <select
+                                value={grant.access_level}
+                                onChange={(e) =>
+                                  setGrantAccessLevel(
+                                    setEditGrants,
+                                    loc.id,
+                                    e.target.value as "view" | "manage"
+                                  )
+                                }
+                                className="text-xs border rounded px-1 py-0.5"
+                              >
+                                <option value="manage">Manage</option>
+                                <option value="view">View</option>
+                              </select>
+                            )}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </form>
+            )}
+
+            <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+              <table className="min-w-full text-sm">
+                <thead className="bg-slate-50 border-b text-xs uppercase text-slate-500">
+                  <tr>
+                    <th className="px-4 py-3 text-left">Name</th>
+                    <th className="px-4 py-3 text-left">
+                      Username / Phone
+                    </th>
+                    <th className="px-4 py-3 text-left">Role</th>
+                    <th className="px-4 py-3 text-left">Scope</th>
+                    <th className="px-4 py-3 text-left">Status</th>
+
+                    {hasPerm(perms, PERMS.STORE_USER_MANAGE) && (
+                      <th className="px-4 py-3 text-right">Actions</th>
+                    )}
+                  </tr>
+                </thead>
+
+                <tbody className="divide-y divide-slate-100">
+                  {employeeLoading ? (
+                    <tr>
+                      <td
+                        colSpan={
+                          hasPerm(perms, PERMS.STORE_USER_MANAGE) ? 6 : 5
+                        }
+                        className="px-4 py-8 text-center text-slate-500"
+                      >
+                        Loading employees...
+                      </td>
+                    </tr>
+                  ) : employees.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={
+                          hasPerm(perms, PERMS.STORE_USER_MANAGE) ? 6 : 5
+                        }
+                        className="px-4 py-8 text-center text-slate-500"
+                      >
+                        No employees found.
+                      </td>
+                    </tr>
+                  ) : (
+                    employees.map((employee) => {
+                      const isOwner = employee.role_name === "owner";
+                      const isUpdating =
+                        updatingEmployeeId === employee.user_id;
+                      const grants =
+                        (
+                          employee as Employee & {
+                            location_grants?: EmployeeGrant[];
+                          }
+                        ).location_grants ?? [];
+
+                      return (
+                        <tr
+                          key={employee.user_id}
+                          className="hover:bg-slate-50"
+                        >
+                          <td className="px-4 py-3 font-bold text-slate-900">
+                            {employee.full_name}
+                          </td>
+
+                          <td className="px-4 py-3 text-slate-600">
+                            <div>{employee.username}</div>
+                            <div className="text-xs text-slate-400">
+                              {employee.phone || "No phone"}
+                            </div>
+                          </td>
+
+                          <td className="px-4 py-3 capitalize">
+                            {employee.role_name}
+                          </td>
+
+                          <td className="px-4 py-3 text-xs">
+                            <div className="uppercase font-bold">
+                              {employee.location_access_scope}
+                            </div>
+                            {employee.location_access_scope ===
+                              "primary" &&
+                              employee.primary_location_id && (
+                                <div className="text-slate-500">
+                                  {locations.find(
+                                    (l) =>
+                                      l.id ===
+                                      employee.primary_location_id
+                                  )?.name ??
+                                    `#${employee.primary_location_id}`}
+                                </div>
+                              )}
+                            {employee.location_access_scope ===
+                              "selected" && (
+                              <div className="text-slate-500">
+                                {grants.length === 0
+                                  ? "—"
+                                  : grants
+                                      .map((g) => {
+                                        const loc = locations.find(
+                                          (l) => l.id === g.location_id
+                                        );
+                                        return `${
+                                          loc?.name ??
+                                          `#${g.location_id}`
+                                        } (${g.access_level})`;
+                                      })
+                                      .join(", ")}
+                              </div>
+                            )}
+                          </td>
+
+                          <td className="px-4 py-3">
+                            <span
+                              className={`px-2 py-1 rounded text-xs font-bold ${
+                                employee.is_active
+                                  ? "bg-emerald-100 text-emerald-700"
+                                  : "bg-red-100 text-red-700"
+                              }`}
+                            >
+                              {employee.is_active ? "Active" : "Inactive"}
+                            </span>
+                          </td>
+
+                          {hasPerm(perms, PERMS.STORE_USER_MANAGE) && (
+                            <td className="px-4 py-3">
+                              <div className="flex justify-end gap-2">
+                                {!isOwner && (
+                                  <>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        openEmployeeEdit(employee)
+                                      }
+                                      className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-100"
+                                    >
+                                      Edit
+                                    </button>
+
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setResettingEmployee(employee);
+                                        setResetPasswordVal("");
+                                        setResetMustChange(true);
+                                        setErr("");
+                                        setMsg("");
+                                      }}
+                                      className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-100"
+                                    >
+                                      Reset Password
+                                    </button>
+
+                                    <button
+                                      type="button"
+                                      disabled={isUpdating}
+                                      onClick={() =>
+                                        void handleEmployeeStatus(employee)
+                                      }
+                                      className={`px-3 py-1.5 rounded-lg text-xs font-bold disabled:opacity-50 ${
+                                        employee.is_active
+                                          ? "bg-red-50 text-red-700 hover:bg-red-100"
+                                          : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                                      }`}
+                                    >
+                                      {isUpdating
+                                        ? "Updating..."
+                                        : employee.is_active
+                                          ? "Deactivate"
+                                          : "Activate"}
+                                    </button>
+                                  </>
+                                )}
+
+                                {isOwner && (
+                                  <span className="text-xs text-slate-400">
+                                    Protected account
+                                  </span>
+                                )}
+                              </div>
+                            </td>
+                          )}
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            <p className="text-xs text-slate-500">
+              Showing {employees.length} employee
+              {employees.length === 1 ? "" : "s"}.
+              {employeeStatus === "active"
+                ? " Active employees only."
+                : employeeStatus === "inactive"
+                  ? " Inactive employees only."
+                  : " Active and inactive employees."}
+            </p>
+          </div>
+        )}
+
+        {/* ================================================== */}
+        {/* ROLES */}
+        {/* ================================================== */}
+
+        {tab === "roles" && canUsers && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
+              <h2 className="font-bold text-slate-900">Company Roles</h2>
+
+              {roles.map((role) => (
+                <button
+                  type="button"
+                  key={role.role_id}
+                  onClick={() => {
+                    setEditingRole(role);
+                    setRolePerms(role.permissions);
+                  }}
+                  className="w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer flex justify-between items-center"
+                >
+                  <div>
+                    <div className="font-bold capitalize">
+                      {role.role_name}{" "}
+                      {role.is_system_role ? "(System)" : ""}
+                    </div>
+
+                    <div className="text-xs text-slate-500">
+                      {role.permissions.length} permissions
+                    </div>
+                  </div>
+
+                  <span className="text-xs text-blue-600 font-bold">
+                    View / Edit →
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            <div className="bg-white rounded-2xl border border-slate-200 p-4">
+              {!editingRole ? (
+                <p className="text-sm text-slate-500">
+                  Click a role to inspect or update its permissions.
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  <div className="flex justify-between items-center gap-3">
+                    <h3 className="font-bold capitalize">
+                      {editingRole.role_name} Permissions
+                    </h3>
+
+                    {!editingRole.is_system_role &&
+                      hasPerm(perms, PERMS.STORE_USER_MANAGE) && (
+                        <button
+                          type="button"
+                          onClick={() => void handleSaveRolePermissions()}
+                          className="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold"
+                        >
+                          Save Permissions
+                        </button>
+                      )}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-96 overflow-y-auto text-xs">
+                    {ALL_STORE_PERMS.map((permission) => {
+                      const checked = rolePerms.includes(permission);
+
+                      return (
+                        <label
+                          key={permission}
+                          className="flex items-center gap-2 p-1.5 rounded hover:bg-slate-50"
+                        >
+                          <input
+                            type="checkbox"
+                            disabled={editingRole.is_system_role}
+                            checked={checked}
+                            onChange={(e) =>
+                              setRolePerms((prev) =>
+                                e.target.checked
+                                  ? [...prev, permission]
+                                  : prev.filter(
+                                      (value) => value !== permission
+                                    )
+                              )
+                            }
+                          />
+
+                          <span className="font-mono">{permission}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ================================================== */}
+        {/* LOCATIONS */}
+        {/* ================================================== */}
+
+        {tab === "locations" && canGodowns && (
+          <div className="space-y-4">
+            {hasPerm(perms, PERMS.STORE_GODOWN_MANAGE) && (
+              <>
+                <form
+                  onSubmit={handleCreateLocation}
+                  className="bg-white p-4 rounded-2xl border border-slate-200 space-y-3"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="font-bold text-slate-900">
+                      Add Godown / Location
+                    </h2>
+                    {canSettings && billingOverview && (
+                      <button
+                        type="button"
+                        onClick={() => setTab("billing")}
+                        className="text-xs font-bold text-blue-600 hover:underline"
+                      >
+                        Using {billingOverview.usage.locations} of{" "}
+                        {billingOverview.limits.MaxLocations === -1
+                          ? "∞"
+                          : billingOverview.limits.MaxLocations}{" "}
+                        godowns (₹500/mo each) → Manage slots
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-end gap-3">
+                    <input
+                      required
+                      value={locName}
+                      onChange={(e) => setLocName(e.target.value)}
+                      placeholder="Godown Name *"
+                      className="border rounded-lg px-3 py-2 text-sm w-44"
+                    />
+                    <input
+                      required
+                      value={locBranch}
+                      onChange={(e) => setLocBranch(e.target.value)}
+                      placeholder="Branch * (e.g. HQ)"
+                      className="border rounded-lg px-3 py-2 text-sm w-36"
+                    />
+                    <input
+                      required
+                      value={locCode}
+                      onChange={(e) => setLocCode(e.target.value)}
+                      placeholder="Code * (e.g. 1002)"
+                      className="border rounded-lg px-3 py-2 text-sm w-32"
+                    />
+                    <select
+                      value={locType}
+                      onChange={(e) =>
+                        setLocType(
+                          e.target.value as
+                            | "godown"
+                            | "factory"
+                            | "office"
+                            | "warehouse"
+                        )
+                      }
+                      className="border rounded-lg px-3 py-2 text-sm bg-white"
+                    >
+                      <option value="godown">godown</option>
+                      <option value="factory">factory</option>
+                      <option value="office">office</option>
+                      <option value="warehouse">warehouse</option>
+                    </select>
+                    <input
+                      value={locAddress}
+                      onChange={(e) => setLocAddress(e.target.value)}
+                      placeholder="Address"
+                      className="border rounded-lg px-3 py-2 text-sm w-52"
+                    />
+                    <input
+                      value={locCity}
+                      onChange={(e) => setLocCity(e.target.value)}
+                      placeholder="City"
+                      className="border rounded-lg px-3 py-2 text-sm w-32"
+                    />
+                    <input
+                      value={locState}
+                      onChange={(e) => setLocState(e.target.value)}
+                      placeholder="State"
+                      className="border rounded-lg px-3 py-2 text-sm w-32"
+                    />
+                    <input
+                      value={locPincode}
+                      onChange={(e) => setLocPincode(e.target.value)}
+                      placeholder="Pincode"
+                      className="border rounded-lg px-3 py-2 text-sm w-28"
+                    />
+                    <button
+                      type="submit"
+                      className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-bold"
+                    >
+                      + Add Godown
+                    </button>
+                  </div>
+                </form>
+
+                <BulkSetupPanel
+                  title="Bulk Add Godowns / Locations"
+                  description="Download Excel/CSV template, paste rows or upload file. Checks purchased godown slots (₹500/mo each) and sends errors/results to Notifications."
+                  fileNamePrefix="mr-store-godowns"
+                  columns={locationBulkColumns}
+                  onSubmitCsv={(csv) => api.bulkImportLocations(csv)}
+                  onPollJob={(id) => api.getBulkSetupJob(id)}
+                  onCompleted={loadAll}
+                />
+              </>
+            )}
+
+            <div className="flex flex-wrap gap-2">
+              {(
+                [
+                  ["active", "Active"],
+                  ["inactive", "Inactive"],
+                  ["all", "All Locations"],
+                ] as const
+              ).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setLocationStatus(value)}
+                  className={`px-3 py-2 rounded-lg text-xs font-bold ${
+                    locationStatus === value
+                      ? "bg-slate-900 text-white"
+                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <div className="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100 p-4">
+              {displayedLocations.length === 0 ? (
+                <p className="text-sm text-slate-500">
+                  No locations found.
+                </p>
+              ) : (
+                displayedLocations.map((location) => (
+                  <div
+                    key={location.id}
+                    className="py-3 flex flex-wrap justify-between items-start gap-2 text-sm"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-bold text-slate-900">
+                          {location.name}
+                        </span>
+                        {location.is_default && (
+                          <span className="px-2 py-0.5 rounded bg-blue-100 text-blue-700 text-xs font-bold">
+                            Default
+                          </span>
+                        )}
+                        <span
+                          className={`px-2 py-0.5 rounded text-xs font-bold ${
+                            location.active
+                              ? "bg-emerald-100 text-emerald-700"
+                              : "bg-red-100 text-red-700"
+                          }`}
+                        >
+                          {location.active ? "Active" : "Inactive"}
+                        </span>
+                      </div>
+                      <div className="text-xs font-mono text-slate-500 mt-0.5">
+                        {location.branch_code}-{location.code} (
+                        {location.type})
+                      </div>
+                      {(location.address ||
+                        location.city ||
+                        location.state ||
+                        location.pincode) && (
+                        <div className="text-xs text-slate-500 mt-0.5">
+                          {[
+                            location.address,
+                            location.city,
+                            location.state,
+                            location.pincode,
+                          ]
+                            .filter(Boolean)
+                            .join(", ")}
+                        </div>
+                      )}
+                    </div>
+
+                    {hasPerm(perms, PERMS.STORE_GODOWN_MANAGE) && (
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => openLocationEdit(location)}
+                          className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-100"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          disabled={togglingLocationId === location.id}
+                          onClick={() =>
+                            void handleToggleLocationActive(location)
+                          }
+                          className={`px-3 py-1.5 rounded-lg text-xs font-bold disabled:opacity-50 ${
+                            location.active
+                              ? "bg-red-50 text-red-700 hover:bg-red-100"
+                              : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                          }`}
+                        >
+                          {togglingLocationId === location.id
+                            ? "Updating..."
+                            : location.active
+                              ? "Deactivate"
+                              : "Activate"}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ================================================== */}
+        {/* SETTINGS */}
+        {/* ================================================== */}
+
+        {tab === "settings" && canSettings && settings && (
+          <form
+            onSubmit={handleUpdateSettings}
+            className="bg-white p-6 rounded-2xl border border-slate-200 max-w-lg space-y-4"
+          >
+            <div>
+              <label className="block text-xs font-bold text-slate-500 mb-1">
+                Company Timezone
+              </label>
+
+              <input
+                value={tz}
+                onChange={(e) => setTz(e.target.value)}
+                className="w-full border rounded-lg px-3 py-2 text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-500 mb-1">
+                Default Large Issue Approval Qty Threshold
+              </label>
+
+              <input
+                type="number"
+                step="any"
+                min="0"
+                value={threshQty}
+                onChange={(e) => setThreshQty(e.target.value)}
+                placeholder="Leave blank for none"
+                className="w-full border rounded-lg px-3 py-2 text-sm"
+              />
+
+              <p className="text-xs text-slate-400 mt-1">
+                Fallback when an item does not have its own Large Issue Limit
+                set in Catalog.
+              </p>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-500 mb-1">
+                Large Issue Approval Amount Threshold (₹)
+              </label>
+
+              <input
+                type="number"
+                step="any"
+                value={threshAmt}
+                onChange={(e) => setThreshAmt(e.target.value)}
+                placeholder="Leave blank for none"
+                className="w-full border rounded-lg px-3 py-2 text-sm"
+              />
+            </div>
+
+            {hasPerm(perms, PERMS.STORE_SETTINGS_MANAGE) && (
+              <button
+                type="submit"
+                className="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold"
+              >
+                Save Settings
+              </button>
+            )}
+          </form>
+        )}
+
+        {/* ================================================== */}
+        {/* PLAN & BILLING (₹500/Godown/Month) */}
+        {/* ================================================== */}
+
+        {tab === "billing" && canSettings && billingOverview && (
+          <div className="space-y-6">
+            <div className="bg-white p-5 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div className="text-xs font-bold uppercase text-slate-400">
+                  Current Plan
+                </div>
+                <div className="text-xl font-extrabold text-slate-900 mt-0.5">
+                  {billingOverview.limits.PlanName}
+                  {billingOverview.subscription && (
+                    <span className="ml-2 px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-xs uppercase font-bold">
+                      {billingOverview.subscription.status}
+                    </span>
+                  )}
+                </div>
+                {billingOverview.subscription && (
+                  <p className="text-xs text-slate-500 mt-1">
+                    {billingOverview.subscription.location_quantity ?? 1} godown(s) •{" "}
+                    Renews / expires on{" "}
+                    {new Date(
+                      billingOverview.subscription.period_end
+                    ).toLocaleDateString()}{" "}
+                    ({billingOverview.subscription.days_remaining} days left)
+                  </p>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-4 text-xs font-semibold text-slate-700">
+                <div>
+                  Users: <strong>{billingOverview.usage.users}</strong> /{" "}
+                  {billingOverview.limits.MaxUsers === -1
+                    ? "∞"
+                    : billingOverview.limits.MaxUsers}
+                </div>
+                <div>
+                  Godowns:{" "}
+                  <strong>{billingOverview.usage.locations}</strong> /{" "}
+                  {billingOverview.limits.MaxLocations === -1
+                    ? "∞"
+                    : billingOverview.limits.MaxLocations}
+                </div>
+                <div>
+                  Items: <strong>{billingOverview.usage.items}</strong> /{" "}
+                  {billingOverview.limits.MaxItems === -1
+                    ? "∞"
+                    : billingOverview.limits.MaxItems}
+                </div>
+              </div>
+            </div>
+
+            {hasPerm(perms, PERMS.STORE_SETTINGS_MANAGE) && (
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex gap-2">
+                    {(["monthly", "yearly"] as const).map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => setBillCycle(c)}
+                        className={`px-3.5 py-1.5 rounded-lg text-xs font-bold capitalize ${
+                          billCycle === c
+                            ? "bg-slate-900 text-white"
+                            : "bg-white border border-slate-200 text-slate-700"
+                        }`}
+                      >
+                        {c}
+                      </button>
+                    ))}
+                  </div>
+                  <input
+                    value={billCoupon}
+                    onChange={(e) =>
+                      setBillCoupon(e.target.value.toUpperCase())
+                    }
+                    placeholder="Promo Coupon (optional)"
+                    className="border rounded-lg px-3 py-1.5 text-sm uppercase w-52 bg-white"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {billingOverview.plans.map((p) => {
+                    const unitPrice =
+                      billCycle === "yearly"
+                        ? p.price_yearly_inr
+                        : p.price_monthly_inr;
+                    const isPerLocation =
+                      p.pricing_model === "per_location" ||
+                      p.max_locations === 1;
+                    const minGodowns = Math.max(
+                      1,
+                      billingOverview.usage.locations || 1
+                    );
+                    const totalPrice = isPerLocation
+                      ? unitPrice * billGodowns
+                      : unitPrice;
+
+                    return (
+                      <div
+                        key={p.code}
+                        className="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between space-y-4"
+                      >
+                        <div className="space-y-3">
+                          <div className="flex justify-between items-center">
+                            <span className="font-extrabold text-lg">
+                              {p.name}
+                            </span>
+                            <span className="px-2 py-0.5 rounded bg-blue-100 text-blue-700 text-xs font-bold">
+                              ₹{unitPrice.toLocaleString("en-IN")}/godown/
+                              {billCycle === "yearly" ? "yr" : "mo"}
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-500">
+                            {p.description}
+                          </p>
+
+                          {isPerLocation && (
+                            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                              <div className="flex items-center justify-between gap-3">
+                                <span className="text-xs font-bold text-slate-700">
+                                  Number of Godowns
+                                </span>
+                                <div className="flex items-center gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setBillGodowns((g) =>
+                                        Math.max(minGodowns, g - 1)
+                                      )
+                                    }
+                                    disabled={billGodowns <= minGodowns}
+                                    className="w-8 h-8 rounded-lg border border-slate-300 bg-white font-bold text-sm disabled:opacity-40"
+                                  >
+                                    -
+                                  </button>
+                                  <input
+                                    type="number"
+                                    min={minGodowns}
+                                    value={billGodowns}
+                                    onChange={(e) => {
+                                      const v = Number(e.target.value);
+                                      if (Number.isFinite(v)) {
+                                        setBillGodowns(
+                                          Math.max(minGodowns, Math.floor(v))
+                                        );
+                                      }
+                                    }}
+                                    className="w-16 text-center border border-slate-300 rounded-lg py-1 text-sm font-bold bg-white"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setBillGodowns((g) => g + 1)
+                                    }
+                                    className="w-8 h-8 rounded-lg border border-slate-300 bg-white font-bold text-sm"
+                                  >
+                                    +
+                                  </button>
+                                </div>
+                              </div>
+                              <div className="text-xs text-slate-500">
+                                ₹{unitPrice.toLocaleString("en-IN")} ×{" "}
+                                {billGodowns} godown(s) • Minimum{" "}
+                                {minGodowns} (currently active)
+                              </div>
+                            </div>
+                          )}
+
+                          <div className="text-2xl font-extrabold text-slate-900">
+                            ₹{totalPrice.toLocaleString("en-IN")}
+                            <span className="text-xs font-semibold text-slate-500 ml-1">
+                              /{billCycle === "yearly" ? "yr" : "mo"}
+                            </span>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          disabled={payingPlan !== null}
+                          onClick={() =>
+                            void handlePayPlan(
+                              p.code,
+                              isPerLocation ? billGodowns : 1
+                            )
+                          }
+                          className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold disabled:opacity-50"
+                        >
+                          {payingPlan === p.code
+                            ? "Opening Razorpay..."
+                            : `Pay ₹${totalPrice.toLocaleString("en-IN")} with Razorpay`}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+              <div className="px-4 py-3 bg-slate-50 border-b text-xs font-extrabold uppercase text-slate-500">
+                Invoices
+              </div>
+              {invoices.length === 0 ? (
+                <p className="p-4 text-sm text-slate-500">
+                  No invoices yet.
+                </p>
+              ) : (
+                <table className="min-w-full text-sm">
+                  <thead className="bg-slate-50 border-b text-xs uppercase text-slate-500">
+                    <tr>
+                      <th className="px-4 py-2.5 text-left">Invoice #</th>
+                      <th className="px-4 py-2.5 text-left">Date</th>
+                      <th className="px-4 py-2.5 text-right">Amount</th>
+                      <th className="px-4 py-2.5 text-left">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {invoices.map((inv) => (
+                      <tr key={inv.invoice_id}>
+                        <td className="px-4 py-2.5 font-mono text-xs font-bold">
+                          {inv.invoice_number}
+                        </td>
+                        <td className="px-4 py-2.5 text-slate-600">
+                          {new Date(inv.invoice_date).toLocaleDateString()}
+                        </td>
+                        <td className="px-4 py-2.5 text-right font-bold">
+                          ₹{inv.total.toLocaleString("en-IN")}
+                        </td>
+                        <td className="px-4 py-2.5 uppercase text-xs font-bold">
+                          {inv.status}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Reset employee password modal */}
+
+      {resettingEmployee && (
+        <div className="fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">
+          <form
+            onSubmit={handleResetEmployeePassword}
+            className="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4"
+          >
+            <div>
+              <h2 className="text-lg font-extrabold">
+                Reset Employee Password
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                {resettingEmployee.full_name} ({resettingEmployee.username})
+              </p>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-500 mb-1">
+                New Temporary Password
+              </label>
+              <input
+                type="password"
+                required
+                value={resetPasswordVal}
+                onChange={(e) => setResetPasswordVal(e.target.value)}
+                className="w-full border rounded-lg px-3 py-2 text-sm"
+              />
+            </div>
+            <label className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+              <input
+                type="checkbox"
+                checked={resetMustChange}
+                onChange={(e) => setResetMustChange(e.target.checked)}
+              />
+              Require password change on next login
+            </label>
+            <div className="flex gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setResettingEmployee(null)}
+                className="flex-1 py-2 rounded-xl border border-slate-300 font-bold text-sm"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={resettingPwd}
+                className="flex-1 py-2 rounded-xl bg-blue-600 text-white font-bold text-sm disabled:opacity-50"
+              >
+                {resettingPwd ? "Resetting..." : "Reset Password"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Edit location modal */}
+
+      {editingLocation && (
+        <div className="fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">
+          <form
+            onSubmit={handleUpdateLocation}
+            className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4"
+          >
+            <div className="flex justify-between items-start gap-3">
+              <div>
+                <h2 className="text-lg font-extrabold">Edit Location</h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  {editingLocation.name} (
+                  {editingLocation.branch_code}-
+                  {editingLocation.code})
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingLocation(null)}
+                className="text-sm font-bold text-slate-500 hover:text-slate-900"
+              >
+                Cancel
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold text-slate-500 mb-1">
+                  Godown Name *
+                </label>
+                <input
+                  required
+                  value={editLocName}
+                  onChange={(e) => setEditLocName(e.target.value)}
+                  className="w-full border rounded-lg px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-500 mb-1">
+                  Branch *
+                </label>
+                <input
+                  required
+                  value={editLocBranch}
+                  onChange={(e) => setEditLocBranch(e.target.value)}
+                  className="w-full border rounded-lg px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-500 mb-1">
+                  Code *
+                </label>
+                <input
+                  required
+                  value={editLocCode}
+                  onChange={(e) => setEditLocCode(e.target.value)}
+                  className="w-full border rounded-lg px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-500 mb-1">
+                  Type
+                </label>
+                <select
+                  value={editLocType}
+                  onChange={(e) =>
+                    setEditLocType(
+                      e.target.value as
+                        | "godown"
+                        | "factory"
+                        | "office"
+                        | "warehouse"
+                    )
+                  }
+                  className="w-full border rounded-lg px-3 py-2 text-sm bg-white"
+                >
+                  <option value="godown">godown</option>
+                  <option value="factory">factory</option>
+                  <option value="office">office</option>
+                  <option value="warehouse">warehouse</option>
+                </select>
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-bold text-slate-500 mb-1">
+                  Address
+                </label>
+                <input
+                  value={editLocAddress}
+                  onChange={(e) => setEditLocAddress(e.target.value)}
+                  className="w-full border rounded-lg px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-500 mb-1">
+                  City
+                </label>
+                <input
+                  value={editLocCity}
+                  onChange={(e) => setEditLocCity(e.target.value)}
+                  className="w-full border rounded-lg px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-500 mb-1">
+                  State
+                </label>
+                <input
+                  value={editLocState}
+                  onChange={(e) => setEditLocState(e.target.value)}
+                  className="w-full border rounded-lg px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-500 mb-1">
+                  Pincode
+                </label>
+                <input
+                  value={editLocPincode}
+                  onChange={(e) => setEditLocPincode(e.target.value)}
+                  className="w-full border rounded-lg px-3 py-2 text-sm"
+                />
+              </div>
+            </div>
+
+            <div className="flex gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setEditingLocation(null)}
+                className="flex-1 py-2 rounded-xl border border-slate-300 font-bold text-sm"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={savingLocation}
+                className="flex-1 py-2 rounded-xl bg-blue-600 text-white font-bold text-sm disabled:opacity-50"
+              >
+                {savingLocation ? "Saving..." : "Save Changes"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </AppShell>
+  );
+}
+
+Final check on frontend
+
+After saving these files:
+
+1.  Rebuild @mr-store/shared-types and @mr-store/api-client.
+2.  Run your Next.js typecheck/build (tsc --noEmit / next build) to verify
+    everything compiles cleanly across web and mobile (if mobile also imports
+    @mr-store/shared-types or @mr-store/api-client).

@@ -1,0 +1,9 @@
+node_modules
+.turbo
+.next
+dist
+.expo
+.env
+.env*.local
+*.tsbuildinfo
+public/sw.js

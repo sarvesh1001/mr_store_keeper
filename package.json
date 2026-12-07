@@ -1,0 +1,16 @@
+{
+    "name": "mr-store-frontend",
+    "private": true,
+    "packageManager": "pnpm@9.12.0",
+    "scripts": {
+      "dev:web": "pnpm --filter @mr-store/web dev",
+      "dev:mobile": "pnpm --filter @mr-store/mobile start",
+      "typecheck": "turbo run typecheck",
+      "build": "turbo run build",
+      "clean": "turbo run clean"
+    },
+    "devDependencies": {
+      "turbo": "^2.3.0",
+      "typescript": "^5.6.3"
+    }
+  }

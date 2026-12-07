@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+apps/*/.env
+apps/*/.env.*
+node_modules
+apps/*/node_modules
+packages/*/node_modules
+apps/*/.next
+.turbo
+apps/*/.turbo
+packages/*/.turbo
+apps/mobile
