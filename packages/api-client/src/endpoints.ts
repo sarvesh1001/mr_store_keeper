@@ -26,6 +26,10 @@ import type {
   StoreLocation,
   StoreNotification,
   SyncBatch,
+  CreateLedgerExportRequest,
+  LedgerExportJob,
+  StockItemSearchResult,
+  TransactionDetail,
   SyncOpType,
   Vendor,
 } from "@mr-store/shared-types";
@@ -146,6 +150,45 @@ export function createStoreApi(client: MrStoreApiClient) {
       client.request<LowStockItem[]>("/store/stock/low-stock", { locationOverride }),
     listTransactions: (query?: Record<string, string | number | undefined>, locationOverride?: string | number) =>
       client.request<PaginatedResponse<StockTransaction>>("/store/stock/transactions", { query, locationOverride }),
+    getTransactionDetail: (id: string, locationOverride?: string | number) =>
+      client.request<TransactionDetail>(`/store/stock/transactions/${id}`, {
+        locationOverride,
+      }),
+    searchStockItems: (
+      query?: {
+        q?: string;
+        category_id?: string;
+        in_stock_only?: boolean;
+        limit?: number;
+      },
+      locationOverride?: string | number,
+    ) =>
+      client.request<StockItemSearchResult[]>("/store/stock/items-search", {
+        query,
+        locationOverride,
+      }),
+    createLedgerExport: (
+      body: CreateLedgerExportRequest,
+      locationOverride?: string | number,
+    ) =>
+      client.request<LedgerExportJob>("/store/stock/exports", {
+        method: "POST",
+        body,
+        locationOverride,
+      }),
+    listLedgerExports: (locationOverride?: string | number) =>
+      client.request<LedgerExportJob[]>("/store/stock/exports", {
+        locationOverride,
+      }),
+    getLedgerExport: (jobId: string, locationOverride?: string | number) =>
+      client.request<LedgerExportJob>(`/store/stock/exports/${jobId}`, {
+        locationOverride,
+      }),
+    downloadLedgerExport: (jobId: string, locationOverride?: string | number) =>
+      client.requestBlob(`/store/stock/exports/${jobId}/download`, {
+        locationOverride,
+        timeoutMs: 30000,
+      }),
     receiveStock: (body: Record<string, unknown>, locationOverride?: string | number) =>
       client.request<StockTransaction>("/store/stock/receive", { method: "POST", body, locationOverride }),
     issueStock: (body: Record<string, unknown>, locationOverride?: string | number) =>

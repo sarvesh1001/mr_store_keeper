@@ -223,35 +223,41 @@ export interface ApiSuccessEnvelope<T> {
     | "unrecorded_receipt"
     | "sample_use";
   
-  export interface StockTransaction {
-    id: string;
-    company_id: number;
-    godown_id: number;
-    godown_name?: string;
-    item_id: string;
-    item_name?: string;
-    txn_type: "opening" | "receipt" | "issue" | "return" | "adjustment" | "transfer_out" | "transfer_in";
-    direction: "in" | "out";
-    quantity: number;
-    uom: string;
-    rate?: number;
-    value?: number;
-    issued_to_type?: IssuedToType;
-    issued_to_id?: string;
-    issued_to_name?: string;
-    cost_center_id?: string;
-    cost_center_name?: string;  
-    reason_code?: ReasonCode;
-    batch_no?: string;
-    reference_no?: string;
-    photo_url?: string;
-    notes?: string;
-    device_timestamp: string;
-    server_timestamp: string;
-    user_id: string;
-    reversal_of?: string;
-  }
-  
+    export interface StockTransaction {
+      id: string;
+      company_id: number;
+      godown_id: number;
+      godown_name?: string;
+      item_id: string;
+      item_name?: string;
+      item_qr_token?: string;
+      item_sku?: string;
+      txn_type: "opening" | "receipt" | "issue" | "return" | "adjustment" | "transfer_out" | "transfer_in";
+      direction: "in" | "out";
+      quantity: number;
+      uom: string;
+      rate?: number;
+      value?: number;
+      issued_to_type?: IssuedToType;
+      issued_to_id?: string;
+      issued_to_name?: string;
+      cost_center_id?: string;
+      cost_center_name?: string;
+      reason_code?: ReasonCode;
+      batch_no?: string;
+      reference_no?: string;
+      photo_url?: string;
+      notes?: string;
+      device_timestamp: string;
+      server_timestamp: string;
+      user_id: string;
+      user_name?: string;
+      user_username?: string;
+      device_id?: string;
+      reversal_of?: string;
+      sync_status?: string;
+      created_at?: string;
+    }  
   export interface StockBalance {
     company_id: number;
     godown_id: number;
@@ -539,5 +545,94 @@ export interface ApiSuccessEnvelope<T> {
     summary_message: string;
     started_at?: string;
     completed_at?: string;
+    created_at: string;
+  }
+
+  export interface TransactionApprovalInfo {
+    id: string;
+    request_type: string;
+    status: "pending" | "approved" | "rejected" | "cancelled";
+    requested_by: string;
+    requested_by_name?: string;
+    requested_at: string;
+    reviewed_by?: string;
+    reviewed_by_name?: string;
+    reviewed_at?: string;
+    rejection_reason?: string;
+    notes?: string;
+  }
+
+  export interface TransactionAuditEntry {
+    id: number;
+    action: string;
+    actor_name?: string;
+    actor_username?: string;
+    before_json?: unknown;
+    after_json?: unknown;
+    ip_address?: string;
+    created_at: string;
+  }
+
+  export interface TransactionDetail {
+    transaction: StockTransaction;
+    actor_role?: string;
+    reversed_by_id?: string;
+    approval?: TransactionApprovalInfo;
+    audit_trail: TransactionAuditEntry[];
+  }
+
+  export interface StockItemSearchResult {
+    id: string;
+    name: string;
+    short_name?: string;
+    sku?: string;
+    qr_token: string;
+    category_id?: string;
+    category_name?: string;
+    base_uom: string;
+    issue_uom: string;
+    conversion_factor: number;
+    approval_threshold_qty?: number;
+    qty_on_hand: number;
+  }
+
+  export interface CreateLedgerExportRequest {
+    month?: string;
+    from?: string;
+    to?: string;
+    item_id?: string;
+    issued_to_id?: string;
+    actor_user_id?: string;
+    txn_type?: string;
+    batch_no?: string;
+    q?: string;
+  }
+
+  export interface LedgerExportJob {
+    id: string;
+    company_id: number;
+    created_by: string;
+    godown_id?: number;
+    status: "queued" | "processing" | "ready" | "downloaded" | "expired" | "failed";
+    filters: {
+      month?: string;
+      from: string;
+      to: string;
+      item_id?: string;
+      issued_to_id?: string;
+      actor_user_id?: string;
+      txn_type?: string;
+      batch_no?: string;
+      q?: string;
+    };
+    include_prices: boolean;
+    file_name?: string;
+    file_size: number;
+    row_count: number;
+    error_message?: string;
+    started_at?: string;
+    completed_at?: string;
+    downloaded_at?: string;
+    expires_at?: string;
     created_at: string;
   }

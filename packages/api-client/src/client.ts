@@ -80,7 +80,58 @@ import type {
       return this.tryRefresh();
     }
   
+    async requestBlob(
+      path: string,
+      opts: RequestOptions = {},
+    ): Promise<{ blob: Blob; filename?: string }> {
+      const execute = async (
+        allowRefresh: boolean,
+      ): Promise<{ blob: Blob; filename?: string }> => {
+        const headers = await this.buildHeaders(opts);
+        const sentToken = headers.Authorization;
 
+        const res = await this.fetchWithTimeout(
+          this.buildUrl(path, opts.query),
+          {
+            method: opts.method ?? "GET",
+            headers,
+          },
+          opts.timeoutMs ?? 30000,
+        );
+
+        if (res.status === 401 && !opts.skipAuth) {
+          if (allowRefresh) {
+            const currentToken = await this.session.getAccessToken();
+
+            if (
+              currentToken &&
+              sentToken &&
+              `Bearer ${currentToken}` !== sentToken
+            ) {
+              return execute(false);
+            }
+
+            if (await this.tryRefresh()) {
+              return execute(false);
+            }
+          }
+
+          await this.session.onAuthExpired();
+        }
+
+        if (!res.ok) {
+          await this.throwParsedError(res);
+        }
+
+        const disp = res.headers.get("Content-Disposition") ?? "";
+        const match = /filename="?([^";]+)"?/i.exec(disp);
+        const filename = match?.[1];
+        const blob = await res.blob();
+        return { blob, filename };
+      };
+
+      return execute(true);
+    }
     async requestRawText(
         path: string,
         opts: RequestOptions = {},

@@ -7,6 +7,7 @@ import type {
   Person,
   SnapshotResponse,
   StockBalance,
+  StockItemSearchResult,
   StoreLocation,
   Vendor,
 } from "@mr-store/shared-types";
@@ -65,7 +66,72 @@ export class IndexedDbOfflineStorage implements OfflineStorageAdapter {
     }
     return this.dbPromise;
   }
+  async searchStockItems(opts: {
+    godownId?: number;
+    categoryId?: string;
+    q?: string;
+    inStockOnly?: boolean;
+    limit?: number;
+  }): Promise<StockItemSearchResult[]> {
+    const db = await this.db();
+    const limit = Math.min(Math.max(opts.limit ?? 5, 1), 5);
+    const q = (opts.q ?? "").trim().toLowerCase();
 
+    const [items, rawBal] = await Promise.all([
+      db.getAll("items"),
+      db.getAll("balances"),
+    ]);
+
+    const qtyByItem = new Map<string, number>();
+    for (const b of rawBal) {
+      if (opts.godownId && opts.godownId > 0) {
+        if (b.godown_id === opts.godownId) {
+          qtyByItem.set(b.item_id, b.qty_on_hand);
+        }
+      } else {
+        qtyByItem.set(b.item_id, (qtyByItem.get(b.item_id) ?? 0) + b.qty_on_hand);
+      }
+    }
+
+    const matched = items
+      .filter((it) => {
+        if (!it.is_active) return false;
+        if (opts.categoryId && it.category_id !== opts.categoryId) return false;
+        const qty = qtyByItem.get(it.id) ?? 0;
+        if (opts.inStockOnly && qty <= 0) return false;
+        if (!q) return true;
+        return (
+          it.name.toLowerCase().includes(q) ||
+          (it.short_name ?? "").toLowerCase().includes(q) ||
+          (it.sku ?? "").toLowerCase().includes(q) ||
+          it.qr_token.toLowerCase().includes(q)
+        );
+      })
+      .sort((a, b) => {
+        if (q) {
+          const aExact = a.name.toLowerCase() === q ? 0 : a.name.toLowerCase().startsWith(q) ? 1 : 2;
+          const bExact = b.name.toLowerCase() === q ? 0 : b.name.toLowerCase().startsWith(q) ? 1 : 2;
+          if (aExact !== bExact) return aExact - bExact;
+        }
+        return a.name.localeCompare(b.name);
+      })
+      .slice(0, limit);
+
+    return matched.map((it) => ({
+      id: it.id,
+      name: it.name,
+      short_name: it.short_name,
+      sku: it.sku,
+      qr_token: it.qr_token,
+      category_id: it.category_id,
+      category_name: it.category_name,
+      base_uom: it.base_uom,
+      issue_uom: it.issue_uom,
+      conversion_factor: it.conversion_factor,
+      approval_threshold_qty: it.approval_threshold_qty,
+      qty_on_hand: qtyByItem.get(it.id) ?? 0,
+    }));
+  }
   async clearAll(): Promise<void> {
     if (typeof window === "undefined") return;
     const db = await this.db();
