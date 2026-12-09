@@ -382,7 +382,15 @@ export function createStoreApi(client: MrStoreApiClient) {
         body: { rejection_reason },
         locationOverride,
       }),
-
+      downloadBalancesPDF: (
+        query?: { q?: string; low_only?: boolean },
+        locationOverride?: string | number,
+      ) =>
+        client.requestBlob("/store/stock/balance/pdf", {
+          query,
+          locationOverride,
+          timeoutMs: 30000,
+        }),  
     // Production Output
     listBatches: (q?: string) =>
       client.request<BatchChoice[]>("/store/production/batches", { query: { q } }),

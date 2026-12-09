@@ -362,6 +362,7 @@ export default function StockPage() {
   const [exportBusy, setExportBusy] = useState(false);
   const [exportErr, setExportErr] = useState("");
   const [downloadingJobId, setDownloadingJobId] = useState<string | null>(null);
+  const [downloadingBalancesPdf, setDownloadingBalancesPdf] = useState(false);
 
   // Quick stock action modal
   const [actionMode, setActionMode] = useState<
@@ -975,6 +976,35 @@ export default function StockPage() {
     }
   };
 
+  const handleDownloadBalancesPdf = async () => {
+    if (!isOnline) {
+      setErr("Downloading current stock PDF requires an internet connection.");
+      return;
+    }
+    setErr("");
+    setDownloadingBalancesPdf(true);
+    try {
+      const { blob, filename } = await api.downloadBalancesPDF(
+        { q: search.trim() || undefined, low_only: lowOnly || undefined },
+        selectedLocation,
+      );
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename || `current-stock-${todayISO()}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (e: unknown) {
+      setErr(
+        e instanceof Error ? e.message : "Failed to download current stock PDF",
+      );
+    } finally {
+      setDownloadingBalancesPdf(false);
+    }
+  };
+
   // ── Quick Stock Action Submit ──────────────────────────────────────────────
 
   const queueOfflineAction = async (
@@ -1340,18 +1370,35 @@ export default function StockPage() {
 
         {!isPerson && tab === "balances" && (
           <div className="space-y-4">
-            <div className="flex flex-wrap gap-3 bg-white p-4 rounded-2xl border border-slate-200">
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search item or QR..."
-                className="border border-slate-300 rounded-lg px-3 py-1.5 text-sm w-64"
-              />
-              <label className="flex items-center gap-2 text-sm font-semibold">
-                <input type="checkbox" checked={lowOnly} onChange={(e) => setLowOnly(e.target.checked)} />
-                Low Stock Only
-              </label>
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200">
+              <div className="flex flex-wrap items-center gap-3">
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search item or QR..."
+                  className="border border-slate-300 rounded-lg px-3 py-1.5 text-sm w-64"
+                />
+                <label className="flex items-center gap-2 text-sm font-semibold">
+                  <input type="checkbox" checked={lowOnly} onChange={(e) => setLowOnly(e.target.checked)} />
+                  Low Stock Only
+                </label>
+              </div>
+              {isOnline && (
+                <button
+                  type="button"
+                  disabled={downloadingBalancesPdf}
+                  onClick={() => void handleDownloadBalancesPdf()}
+                  className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 disabled:opacity-50"
+                >
+                  {downloadingBalancesPdf ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Download className="w-4 h-4" />
+                  )}
+                  Download PDF
+                </button>
+              )}
             </div>
 
             <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
