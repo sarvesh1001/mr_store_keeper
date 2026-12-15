@@ -32,6 +32,8 @@ import type {
   TransactionDetail,
   SyncOpType,
   Vendor,
+  ATPResult,
+  BOMHeader, GodownStockAvailability, ProductionHold, ProductionRun
 } from "@mr-store/shared-types";
 import type { MrStoreApiClient } from "./client";
 
@@ -329,7 +331,172 @@ export function createStoreApi(client: MrStoreApiClient) {
       client.request<BulkSetupJob>(`/store/bulk-setup/${jobId}`),
     listBulkSetupJobs: () =>
       client.request<BulkSetupJob[]>("/store/bulk-setup"),
-
+    // BOM, ATP Calculator, Holds & Line Production Runs
+    listBOMs: (product_item_id?: string, locationOverride?: string | number) =>
+      client.request<BOMHeader[]>("/store/bom", {
+        query: { product_item_id },
+        locationOverride,
+      }),
+    createBOM: (
+      body: {
+        product_item_id: string;
+        name: string;
+        output_qty: number;
+        is_default?: boolean;
+        notes?: string;
+        inputs: Array<{ item_id: string; quantity: number }>;
+        co_outputs?: Array<{ item_id: string; quantity: number }>;
+      },
+      locationOverride?: string | number,
+    ) =>
+      client.request<BOMHeader>("/store/bom", {
+        method: "POST",
+        body,
+        locationOverride,
+      }),
+      updateBOM: (
+        id: string,
+        body: {
+          product_item_id?: string;
+          name?: string;
+          output_qty?: number;
+          is_default?: boolean;
+          is_active?: boolean;
+          notes?: string;
+          inputs?: Array<{ item_id: string; quantity: number; sort_order?: number }>;
+          co_outputs?: Array<{ item_id: string; quantity: number }>;
+        },
+        locationOverride?: string | number,
+      ) =>
+        client.request<BOMHeader>(`/store/bom/${id}`, {
+          method: "PATCH",
+          body,
+          locationOverride,
+        }),
+    deleteBOM: (id: string, locationOverride?: string | number) =>
+      client.request<{ deleted: boolean }>(`/store/bom/${id}`, {
+        method: "DELETE",
+        locationOverride,
+      }),
+    calculateATP: (
+      body: { product_item_id: string; bom_id?: string; target_qty?: number },
+      locationOverride?: string | number,
+    ) =>
+      client.request<ATPResult>("/store/bom/calculate", {
+        method: "POST",
+        body,
+        locationOverride,
+      }),
+    listStockAvailability: (
+      query?: { q?: string; item_type?: string },
+      locationOverride?: string | number,
+    ) =>
+      client.request<GodownStockAvailability[]>("/store/bom/stock-availability", {
+        query,
+        locationOverride,
+      }),
+    listHolds: (
+      status: "active" | "released" | "consumed" | "all" = "active",
+      locationOverride?: string | number,
+    ) =>
+      client.request<ProductionHold[]>("/store/production/holds", {
+        query: { status },
+        locationOverride,
+      }),
+    createHold: (
+      body: {
+        product_item_id: string;
+        bom_id?: string;
+        hold_qty: number;
+        reference_no?: string;
+        notes?: string;
+      },
+      locationOverride?: string | number,
+    ) =>
+      client.request<ProductionHold>("/store/production/holds", {
+        method: "POST",
+        body,
+        locationOverride,
+      }),
+    releaseHold: (id: string, locationOverride?: string | number) =>
+      client.request<ProductionHold>(`/store/production/holds/${id}/release`, {
+        method: "POST",
+        locationOverride,
+      }),
+    listRuns: (
+      query?: { yield_status?: string; run_date?: string },
+      locationOverride?: string | number,
+    ) =>
+      client.request<ProductionRun[]>("/store/production/runs", {
+        query,
+        locationOverride,
+      }),
+    startRun: (
+      body: {
+        line_id: string;
+        product_item_id: string;
+        bom_id?: string;
+        hold_id?: string;
+        run_date?: string;
+        shift?: string;
+        batch_no?: string;
+        target_output?: number;
+        expected_output?: number;
+        materials?: Array<{ item_id: string; quantity: number }>;
+        notes?: string;
+      },
+      locationOverride?: string | number,
+    ) =>
+      client.request<ProductionRun>("/store/production/runs", {
+        method: "POST",
+        body,
+        locationOverride,
+      }),
+    addRunMaterial: (
+      runId: string,
+      body: {
+        item_id: string;
+        quantity: number;
+        add_expected_output?: number;
+        notes?: string;
+      },
+      locationOverride?: string | number,
+    ) =>
+      client.request<ProductionRun>(`/store/production/runs/${runId}/materials`, {
+        method: "POST",
+        body,
+        locationOverride,
+      }),
+    recordRunOutput: (
+      runId: string,
+      body: {
+        good_qty: number;
+        wastage_qty: number;
+        wastage_reason?: string;
+        co_outputs?: Array<{ item_id: string; quantity: number }>;
+        notes?: string;
+      },
+      locationOverride?: string | number,
+    ) =>
+      client.request<ProductionRun>(`/store/production/runs/${runId}/output`, {
+        method: "POST",
+        body,
+        locationOverride,
+      }),
+    resolveRun: (
+      runId: string,
+      body: {
+        action: "accept_wastage" | "reject_wastage" | "accept_excess";
+        approved_wastage_qty?: number;
+        notes?: string;
+      },
+      locationOverride?: string | number,
+    ) =>
+      client.request<ProductionRun>(`/store/production/runs/${runId}/resolve`, {
+        method: "POST",
+        body,
+        locationOverride,
+      }),
     // Notifications
     listNotifications: (query?: { unread_only?: boolean; limit?: number; offset?: number }) =>
       client.request<NotificationListResponse>("/store/notifications", { query }),

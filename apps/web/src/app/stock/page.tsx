@@ -381,6 +381,7 @@ export default function StockPage() {
   const [formIssuedToId, setFormIssuedToId] = useState("");
   const [formCostCenterId, setFormCostCenterId] = useState("");
   const [formRefNo, setFormRefNo] = useState("");
+  const [formInvoiceNo, setFormInvoiceNo] = useState("");
   const [formNotes, setFormNotes] = useState("");
 
   // Always-filled batch date + batch no.
@@ -472,6 +473,7 @@ export default function StockPage() {
     setFormIssuedToId("");
     setFormCostCenterId("");
     setFormRefNo("");
+    setFormInvoiceNo("");
     setFormNotes("");
     setActionMode(mode);
   };
@@ -487,6 +489,7 @@ export default function StockPage() {
     setFormIssuedToId("");
     setFormCostCenterId("");
     setFormRefNo("");
+    setFormInvoiceNo("");
     setFormNotes("");
   };
 
@@ -1121,6 +1124,7 @@ export default function StockPage() {
             quantity: Number(formQty),
             rate: formRate ? Number(formRate) : undefined,
             vendor_id: formVendorId || undefined,
+            invoice_no: formInvoiceNo.trim() || undefined,
           },
           formGodownId,
         );
@@ -1137,6 +1141,7 @@ export default function StockPage() {
                 ? formCostCenterId
                 : undefined,
             batch_no: resolvedBatch,
+            invoice_no: formInvoiceNo.trim() || undefined,
           },
           formGodownId,
         );
@@ -1158,6 +1163,7 @@ export default function StockPage() {
                 : undefined,
             reason_code: formReturnReason || undefined,
             batch_no: resolvedBatch,
+            invoice_no: formInvoiceNo.trim() || undefined,
           },
           formGodownId,
         );
@@ -1173,6 +1179,7 @@ export default function StockPage() {
             to_godown_id: formToGodownId,
             quantity: Number(formQty),
             reference_no: formRefNo.trim() || undefined,
+            invoice_no: formInvoiceNo.trim() || undefined,
             notes: formNotes.trim() || undefined,
           },
           formGodownId,
@@ -1661,7 +1668,8 @@ export default function StockPage() {
                         <td className="px-3 py-2">
                           {t.issued_to_name ?? t.reference_no ?? "—"}{" "}
                           {t.cost_center_name ? `[${t.cost_center_name}] ` : ""}
-                          {t.batch_no ? `(${t.batch_no})` : ""}
+                          {t.batch_no ? `(${t.batch_no}) ` : ""}
+                          {t.invoice_no ? `Inv:${t.invoice_no}` : ""}
                         </td>
                         <td
                           className="px-3 py-2 text-right whitespace-nowrap"
@@ -1975,11 +1983,12 @@ export default function StockPage() {
                     </div>
                     <div>
                       <div className="text-[11px] font-bold uppercase text-slate-400">
-                        Batch / Reference
+                        Batch / Reference / Invoice
                       </div>
                       <div className="text-xs font-semibold text-slate-800">
                         {t.batch_no ? `Batch: ${t.batch_no}` : "No batch"}
                         {t.reference_no ? ` • Ref: ${t.reference_no}` : ""}
+                        {t.invoice_no ? ` • Inv: ${t.invoice_no}` : ""}
                       </div>
                     </div>
                     <div>
@@ -2742,6 +2751,24 @@ export default function StockPage() {
                   </select>
                 </div>
               </>
+            )}
+
+            {(actionMode === "issue" ||
+              actionMode === "receive" ||
+              actionMode === "return" ||
+              actionMode === "transfer") && (
+              <div>
+                <label className="block text-xs font-bold text-slate-500 mb-1">
+                  Invoice No (optional)
+                </label>
+                <input
+                  type="text"
+                  value={formInvoiceNo}
+                  onChange={(e) => setFormInvoiceNo(e.target.value)}
+                  placeholder="e.g. INV-2026-001"
+                  className="w-full border rounded-lg px-3 py-2 text-sm"
+                />
+              </div>
             )}
 
             <div className="flex gap-2 pt-2">

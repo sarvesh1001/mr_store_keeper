@@ -1,23 +1,6 @@
-Here is Batch 5 — the complete updated apps/web/src/app/stock/page.tsx
-implementing all 5 requirements:
+Here is the complete updated `apps/web/src/app/stock/page.tsx`:
 
-1.  Ledger "Done By" column + Clickable Row → Full Transaction Detail Modal
-    (with actor, timestamp, device, item, recipient/line/vendor, rate/value if
-    allowed, approval status, reversal chain & audit trail) + Done By & Received
-    By filters.
-2.  Storekeeper Support (lines/machines load via store.department.view + full
-    godown ledger via store.issue.view_all, while prices/vendors remain hidden).
-3.  Worker-Based Ledger PDF Export Modal (by Month or Date Range up to 1 year,
-    filtered by Item, Person Received, Person Gave, Type, Batch, Search, live
-    status polling, and auto-deleted from backend after download).
-4.  Receive Stock Vendor Bug Fix (shows only vendors linked to that item in the
-    Item Catalog — no "All Other Vendors").
-5.  SQL Category + Search Item Picker (limit=5) with live godown quantities in
-    Issue Stock (and all stock modals, Ledger filter, Export modal, and Reorder
-    rule form), with IndexedDB offline fallback.
-
-Replace apps/web/src/app/stock/page.tsx
-
+```tsx
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
@@ -382,6 +365,7 @@ export default function StockPage() {
   const [exportBusy, setExportBusy] = useState(false);
   const [exportErr, setExportErr] = useState("");
   const [downloadingJobId, setDownloadingJobId] = useState<string | null>(null);
+  const [downloadingBalancesPdf, setDownloadingBalancesPdf] = useState(false);
 
   // Quick stock action modal
   const [actionMode, setActionMode] = useState<
@@ -400,6 +384,7 @@ export default function StockPage() {
   const [formIssuedToId, setFormIssuedToId] = useState("");
   const [formCostCenterId, setFormCostCenterId] = useState("");
   const [formRefNo, setFormRefNo] = useState("");
+  const [formInvoiceNo, setFormInvoiceNo] = useState("");
   const [formNotes, setFormNotes] = useState("");
 
   // Always-filled batch date + batch no.
@@ -491,6 +476,7 @@ export default function StockPage() {
     setFormIssuedToId("");
     setFormCostCenterId("");
     setFormRefNo("");
+    setFormInvoiceNo("");
     setFormNotes("");
     setActionMode(mode);
   };
@@ -506,6 +492,7 @@ export default function StockPage() {
     setFormIssuedToId("");
     setFormCostCenterId("");
     setFormRefNo("");
+    setFormInvoiceNo("");
     setFormNotes("");
   };
 
@@ -995,6 +982,35 @@ export default function StockPage() {
     }
   };
 
+  const handleDownloadBalancesPdf = async () => {
+    if (!isOnline) {
+      setErr("Downloading current stock PDF requires an internet connection.");
+      return;
+    }
+    setErr("");
+    setDownloadingBalancesPdf(true);
+    try {
+      const { blob, filename } = await api.downloadBalancesPDF(
+        { q: search.trim() || undefined, low_only: lowOnly || undefined },
+        selectedLocation,
+      );
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename || `current-stock-${todayISO()}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (e: unknown) {
+      setErr(
+        e instanceof Error ? e.message : "Failed to download current stock PDF",
+      );
+    } finally {
+      setDownloadingBalancesPdf(false);
+    }
+  };
+
   // ── Quick Stock Action Submit ──────────────────────────────────────────────
 
   const queueOfflineAction = async (
@@ -1111,6 +1127,7 @@ export default function StockPage() {
             quantity: Number(formQty),
             rate: formRate ? Number(formRate) : undefined,
             vendor_id: formVendorId || undefined,
+            invoice_no: formInvoiceNo.trim() || undefined,
           },
           formGodownId,
         );
@@ -1127,6 +1144,7 @@ export default function StockPage() {
                 ? formCostCenterId
                 : undefined,
             batch_no: resolvedBatch,
+            invoice_no: formInvoiceNo.trim() || undefined,
           },
           formGodownId,
         );
@@ -1148,6 +1166,7 @@ export default function StockPage() {
                 : undefined,
             reason_code: formReturnReason || undefined,
             batch_no: resolvedBatch,
+            invoice_no: formInvoiceNo.trim() || undefined,
           },
           formGodownId,
         );
@@ -1163,6 +1182,7 @@ export default function StockPage() {
             to_godown_id: formToGodownId,
             quantity: Number(formQty),
             reference_no: formRefNo.trim() || undefined,
+            invoice_no: formInvoiceNo.trim() || undefined,
             notes: formNotes.trim() || undefined,
           },
           formGodownId,
@@ -1360,18 +1380,35 @@ export default function StockPage() {
 
         {!isPerson && tab === "balances" && (
           <div className="space-y-4">
-            <div className="flex flex-wrap gap-3 bg-white p-4 rounded-2xl border border-slate-200">
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search item or QR..."
-                className="border border-slate-300 rounded-lg px-3 py-1.5 text-sm w-64"
-              />
-              <label className="flex items-center gap-2 text-sm font-semibold">
-                <input type="checkbox" checked={lowOnly} onChange={(e) => setLowOnly(e.target.checked)} />
-                Low Stock Only
-              </label>
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200">
+              <div className="flex flex-wrap items-center gap-3">
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search item or QR..."
+                  className="border border-slate-300 rounded-lg px-3 py-1.5 text-sm w-64"
+                />
+                <label className="flex items-center gap-2 text-sm font-semibold">
+                  <input type="checkbox" checked={lowOnly} onChange={(e) => setLowOnly(e.target.checked)} />
+                  Low Stock Only
+                </label>
+              </div>
+              {isOnline && (
+                <button
+                  type="button"
+                  disabled={downloadingBalancesPdf}
+                  onClick={() => void handleDownloadBalancesPdf()}
+                  className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 disabled:opacity-50"
+                >
+                  {downloadingBalancesPdf ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Download className="w-4 h-4" />
+                  )}
+                  Download PDF
+                </button>
+              )}
             </div>
 
             <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
@@ -1634,7 +1671,8 @@ export default function StockPage() {
                         <td className="px-3 py-2">
                           {t.issued_to_name ?? t.reference_no ?? "—"}{" "}
                           {t.cost_center_name ? `[${t.cost_center_name}] ` : ""}
-                          {t.batch_no ? `(${t.batch_no})` : ""}
+                          {t.batch_no ? `(${t.batch_no}) ` : ""}
+                          {t.invoice_no ? `Inv:${t.invoice_no}` : ""}
                         </td>
                         <td
                           className="px-3 py-2 text-right whitespace-nowrap"
@@ -1948,11 +1986,12 @@ export default function StockPage() {
                     </div>
                     <div>
                       <div className="text-[11px] font-bold uppercase text-slate-400">
-                        Batch / Reference
+                        Batch / Reference / Invoice
                       </div>
                       <div className="text-xs font-semibold text-slate-800">
                         {t.batch_no ? `Batch: ${t.batch_no}` : "No batch"}
                         {t.reference_no ? ` • Ref: ${t.reference_no}` : ""}
+                        {t.invoice_no ? ` • Inv: ${t.invoice_no}` : ""}
                       </div>
                     </div>
                     <div>
@@ -2717,6 +2756,24 @@ export default function StockPage() {
               </>
             )}
 
+            {(actionMode === "issue" ||
+              actionMode === "receive" ||
+              actionMode === "return" ||
+              actionMode === "transfer") && (
+              <div>
+                <label className="block text-xs font-bold text-slate-500 mb-1">
+                  Invoice No (optional)
+                </label>
+                <input
+                  type="text"
+                  value={formInvoiceNo}
+                  onChange={(e) => setFormInvoiceNo(e.target.value)}
+                  placeholder="e.g. INV-2026-001"
+                  className="w-full border rounded-lg px-3 py-2 text-sm"
+                />
+              </div>
+            )}
+
             <div className="flex gap-2 pt-2">
               <button type="button" onClick={resetQuickActionModal} className="flex-1 py-2 rounded-xl border border-slate-300 font-bold text-sm">
                 Cancel
@@ -2731,18 +2788,18 @@ export default function StockPage() {
     </AppShell>
   );
 }
+```
+8:57 PM
+·
+1m33.6s
+Google AI models may make mistakes, so double-check outputs.
+Use Arrow Up and Arrow Down to select a turn, Enter to jump to it, and Escape to return to the chat.
+Start typing a prompt to see what our models can do
 
-Quick Verification Checklist
 
-1.  Backend (mr-store-manager):
-      - Run make migrate-up (applies 0002).
-      - Run go get github.com/go-pdf/fpdf@latest and go build ./... / go test
-        ./....
-2.  Frontend (mr-store-frontend):
-      - Run npm run build / tsc --noEmit to verify types across packages/* and
-        apps/web.
-3.  Storekeeper session: Have any existing storekeeper user log out and back in
-    (or refresh token) so their JWT reflects the new store.department.view and
-    store.issue.view_all permissions.
 
-Let me know if you hit any compile/build error or want any tweaks!
+
+
+
+
+Response ready.

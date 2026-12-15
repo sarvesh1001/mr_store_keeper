@@ -8,6 +8,7 @@ import {
   Bell,
   Boxes,
   CheckSquare,
+  Factory,
   KeyRound,
   LayoutDashboard,
   LogOut,
@@ -429,6 +430,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             PERMS.STORE_ISSUE_CREATE,
             PERMS.STORE_RECEIVE_CREATE,
           ]),
+    },
+    {
+      href: "/production",
+      label: locale === "hi" ? "प्रोडक्शन व BOM" : "Production & BOM",
+      icon: Factory,
+      show:
+        !isPerson &&
+        hasAnyPerm(perms, [
+          PERMS.STORE_BOM_VIEW,
+          PERMS.STORE_PRODUCTION_MANAGE,
+          PERMS.STORE_PRODUCTION_RESOLVE,
+        ]),
     },
     {
       href: "/catalog",

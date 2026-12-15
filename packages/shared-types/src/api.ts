@@ -175,7 +175,7 @@ export interface ApiSuccessEnvelope<T> {
     category_name?: string;
     item_class: "intensity" | "cadence" | "continuous" | "batch" | "overhead";
     default_issue_mode: "person" | "line" | "machine" | "department";
-    item_type: "consumable" | "raw_material" | "finished_good" | "spare_part";
+    item_type: "consumable" | "raw_material" | "semi_finished" | "finished_good" | "spare_part";
     base_uom: string;
     issue_uom: string;
     conversion_factor: number;
@@ -223,6 +223,7 @@ export interface ApiSuccessEnvelope<T> {
     | "unrecorded_receipt"
     | "sample_use";
   
+
     export interface StockTransaction {
       id: string;
       company_id: number;
@@ -232,7 +233,7 @@ export interface ApiSuccessEnvelope<T> {
       item_name?: string;
       item_qr_token?: string;
       item_sku?: string;
-      txn_type: "opening" | "receipt" | "issue" | "return" | "adjustment" | "transfer_out" | "transfer_in";
+      txn_type: "opening" | "receipt" | "issue" | "return" | "adjustment" | "transfer_out" | "transfer_in" | "production_in";
       direction: "in" | "out";
       quantity: number;
       uom: string;
@@ -246,6 +247,7 @@ export interface ApiSuccessEnvelope<T> {
       reason_code?: ReasonCode;
       batch_no?: string;
       reference_no?: string;
+      invoice_no?: string;
       photo_url?: string;
       notes?: string;
       device_timestamp: string;
@@ -257,8 +259,10 @@ export interface ApiSuccessEnvelope<T> {
       reversal_of?: string;
       sync_status?: string;
       created_at?: string;
-    }  
-  export interface StockBalance {
+    }
+
+
+    export interface StockBalance {
     company_id: number;
     godown_id: number;
     godown_name: string;
@@ -319,6 +323,7 @@ export interface ApiSuccessEnvelope<T> {
       | "variance_alert"
       | "expiry_alert"
       | "sync_failure"
+      |"production_alert"
       | "item_issued";
     title: string;
     body: string;
@@ -635,4 +640,191 @@ export interface ApiSuccessEnvelope<T> {
     downloaded_at?: string;
     expires_at?: string;
     created_at: string;
+  }
+
+  // ── BOM, ATP, Holds & Line Production Runs ─────────────────────────────────
+
+  export interface BOMInput {
+    id: string;
+    bom_id: string;
+    item_id: string;
+    item_name?: string;
+    item_uom?: string;
+    item_type?: string;
+    quantity: number;
+    sort_order: number;
+  }
+
+  export interface BOMCoOutput {
+    id: string;
+    bom_id: string;
+    item_id: string;
+    item_name?: string;
+    item_uom?: string;
+    quantity: number;
+  }
+
+  export interface BOMHeader {
+    id: string;
+    company_id: number;
+    product_item_id: string;
+    product_name?: string;
+    product_uom?: string;
+    product_type?: string;
+    name: string;
+    output_qty: number;
+    is_default: boolean;
+    is_active: boolean;
+    notes?: string;
+    inputs: BOMInput[];
+    co_outputs: BOMCoOutput[];
+    created_at: string;
+    updated_at: string;
+  }
+// packages/shared-types/src/index.ts
+export interface UpdateBOMRequest {
+  product_item_id?: string;
+  name?: string;
+  output_qty?: number;
+  is_default?: boolean;
+  is_active?: boolean;
+  notes?: string;
+  inputs?: Array<{ item_id: string; quantity: number; sort_order?: number }>;
+  co_outputs?: Array<{ item_id: string; quantity: number }>;
+}
+  export interface ATPItemBreakdown {
+    item_id: string;
+    item_name: string;
+    item_type: string;
+    uom: string;
+    level: number;
+    has_child_bom: boolean;
+    qty_on_hand: number;
+    qty_on_hold: number;
+    qty_available: number;
+    needed_for_target: number;
+    shortage_for_target: number;
+  }
+
+  export interface ATPResult {
+    godown_id: number;
+    godown_name: string;
+    product_item_id: string;
+    product_name: string;
+    product_uom: string;
+    bom_id: string;
+    bom_name: string;
+    bom_output_qty: number;
+    max_from_ready_semi_finished: number;
+    max_total_producible: number;
+    bottleneck_item_id?: string;
+    bottleneck_item_name?: string;
+    target_qty?: number;
+    can_produce_target?: boolean;
+    breakdown: ATPItemBreakdown[];
+  }
+
+  export interface GodownStockAvailability {
+    godown_id: number;
+    godown_name: string;
+    item_id: string;
+    item_name: string;
+    item_type: string;
+    base_uom: string;
+    qr_token: string;
+    qty_on_hand: number;
+    qty_on_hold: number;
+    qty_available: number;
+  }
+
+  export interface HoldAllocation {
+    item_id: string;
+    item_name?: string;
+    item_uom?: string;
+    reserved_qty: number;
+    status: string;
+  }
+
+  export interface ProductionHold {
+    id: string;
+    company_id: number;
+    godown_id: number;
+    godown_name?: string;
+    product_item_id: string;
+    product_name?: string;
+    product_uom?: string;
+    bom_id: string;
+    bom_name?: string;
+    hold_qty: number;
+    status: "active" | "released" | "consumed";
+    reference_no?: string;
+    notes?: string;
+    created_by: string;
+    created_by_name?: string;
+    released_by?: string;
+    released_by_name?: string;
+    released_at?: string;
+    consumed_run_id?: string;
+    allocations: HoldAllocation[];
+    created_at: string;
+  }
+
+  export interface RunMaterial {
+    item_id: string;
+    item_name?: string;
+    item_uom?: string;
+    issued_qty: number;
+    returned_qty: number;
+  }
+
+  export interface RunOutputLog {
+    id: string;
+    run_id: string;
+    item_id: string;
+    item_name?: string;
+    item_uom?: string;
+    good_qty: number;
+    wastage_qty: number;
+    wastage_reason?: string;
+    notes?: string;
+    entered_by: string;
+    entered_by_name?: string;
+    created_at: string;
+  }
+
+  export interface ProductionRun {
+    id: string;
+    company_id: number;
+    godown_id: number;
+    godown_name?: string;
+    line_id: string;
+    line_name?: string;
+    product_item_id: string;
+    product_name?: string;
+    product_uom?: string;
+    product_type?: string;
+    bom_id: string;
+    bom_name?: string;
+    hold_id?: string;
+    run_date: string;
+    shift?: string;
+    batch_no: string;
+    expected_output: number;
+    actual_good_qty: number;
+    reported_wastage_qty: number;
+    approved_wastage_qty: number;
+    wastage_reason?: string;
+    yield_status: "in_progress" | "red_shortage" | "green_ok" | "yellow_excess";
+    owner_resolved: boolean;
+    resolved_by?: string;
+    resolved_by_name?: string;
+    resolved_at?: string;
+    resolution_notes?: string;
+    notes?: string;
+    started_by: string;
+    started_by_name?: string;
+    materials: RunMaterial[];
+    output_logs: RunOutputLog[];
+    created_at: string;
+    updated_at: string;
   }

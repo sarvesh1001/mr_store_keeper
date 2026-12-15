@@ -10,13 +10,14 @@ const withSerwist = withSerwistInit({
     { url: "/login", revision: String(Date.now()) },
   ],
 });
-const BACKEND_URL = (
-  process.env.BACKEND_INTERNAL_URL || "http://127.0.0.1:4000"
-).replace(/\/+$/, "");
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  allowedDevOrigins: ["192.168.101.23", "*.ngrok-free.dev", "*.ngrok-free.app"],
+  allowedDevOrigins: [
+    "192.168.101.23",
+    "*.ngrok-free.dev",
+    "*.ngrok-free.app",
+  ],
   transpilePackages: [
     "@mr-store/shared-types",
     "@mr-store/permissions",
@@ -24,10 +25,22 @@ const nextConfig = {
     "@mr-store/offline-sync",
   ],
   async rewrites() {
+    const backendUrl = (
+      process.env.BACKEND_INTERNAL_URL || "http://mr-store-api:8080"
+    ).replace(/\/+$/, "");
+
+    const authUrl = (
+      process.env.AUTH_INTERNAL_URL || "http://mbison-auth:8081"
+    ).replace(/\/+$/, "");
+
     return [
       {
+        source: "/api/v1/auth/:path*",
+        destination: `${authUrl}/api/v1/auth/:path*`,
+      },
+      {
         source: "/api/v1/:path*",
-        destination: `${BACKEND_URL}/api/v1/:path*`,
+        destination: `${backendUrl}/api/v1/:path*`,
       },
     ];
   },

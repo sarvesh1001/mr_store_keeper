@@ -51,6 +51,11 @@ export const PERMS = {
     STORE_DEVICE_REVOKE: "store.device.revoke",
     STORE_SETTINGS_VIEW: "store.settings.view",
     STORE_SETTINGS_MANAGE: "store.settings.manage",
+    // BOM & Production Yield Control
+    STORE_BOM_VIEW: "store.bom.view",
+    STORE_BOM_MANAGE: "store.bom.manage",
+    STORE_PRODUCTION_MANAGE: "store.production.manage",
+    STORE_PRODUCTION_RESOLVE: "store.production.resolve",
   } as const;
   
   export type StorePermission = (typeof PERMS)[keyof typeof PERMS];

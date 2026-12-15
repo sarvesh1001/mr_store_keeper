@@ -62,10 +62,10 @@ const ISSUE_MODE_OPTIONS = [
 const ITEM_TYPE_OPTIONS = [
   "consumable",
   "raw_material",
+  "semi_finished",
   "finished_good",
   "spare_part",
 ] as const;
-
 const COST_CENTER_TYPES: CostCenter["type"][] = [
   "line",
   "machine",
@@ -366,8 +366,7 @@ export default function CatalogPage() {
     { key: "reorder_point", example: "10", notes: "Low stock alert level" },
     { key: "large_issue_qty", example: "50", notes: "Blank = company default, 0 = exempt" },
     { key: "sku", example: "THR-WHT-01" },
-    { key: "item_type", example: "consumable", enumValues: ["consumable", "raw_material", "finished_good", "spare_part"] },
-    { key: "opening_godown", example: firstGodownName, enumValues: locations.map((l) => l.name), notes: "Optional starting stock godown" },
+    { key: "item_type", example: "consumable", enumValues: ["consumable", "raw_material", "semi_finished", "finished_good", "spare_part"] },    { key: "opening_godown", example: firstGodownName, enumValues: locations.map((l) => l.name), notes: "Optional starting stock godown" },
     { key: "opening_qty", example: "25", notes: "Optional opening qty (>0)" },
   ];
 
